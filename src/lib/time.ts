@@ -46,6 +46,12 @@ export function daysLeftInYear(d: Date): number {
   return Math.round((end - today) / 86400000);
 }
 
+/** 오늘이 끝날 때까지 남은 초 */
+export function secondsLeftToday(d: Date): number {
+  const end = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+  return Math.max(0, Math.floor((end - d.getTime()) / 1000));
+}
+
 export function monthProgress(year: number, month: number, d: Date): number {
   const a = new Date(year, month - 1, 1).getTime();
   const b = new Date(year, month, 1).getTime();

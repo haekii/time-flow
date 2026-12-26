@@ -4,8 +4,8 @@ import { Account } from './components/Account';
 import { AtmosphereCanvas } from './components/AtmosphereCanvas';
 import { Calendar } from './components/Calendar';
 import { DialZone, type YearOption } from './components/DialZone';
+import { DisplayMenu } from './components/DisplayMenu';
 import { Hero } from './components/Hero';
-import { PhaseBar } from './components/PhaseBar';
 import { Planner } from './components/Planner';
 import { useLast, usePresence } from './components/ui';
 import { YearPage } from './components/YearPage';
@@ -38,6 +38,18 @@ const s = stylex.create({
     transitionDuration: dur.move,
     transitionTimingFunction: ease.out,
   },
+  veil: {
+    position: 'fixed',
+    inset: 0,
+    zIndex: 0,
+    pointerEvents: 'none',
+    backgroundColor: color.veil,
+    opacity: 0,
+    transitionProperty: 'opacity',
+    transitionDuration: dur.move,
+    transitionTimingFunction: ease.out,
+  },
+  veilOn: { opacity: 1 },
   away: { opacity: 0, transform: 'scale(0.96)', pointerEvents: 'none' },
   top: {
     flexShrink: 0,
@@ -80,7 +92,7 @@ const s = stylex.create({
     right: 0,
     width: { default: 0, '@media (max-width: 860px)': '100vw' },
     transform: { default: 'none', '@media (max-width: 860px)': 'translateX(100%)' },
-    backgroundColor: { default: 'transparent', '@media (max-width: 860px)': color.bg },
+    backgroundColor: { default: color.veil, '@media (max-width: 860px)': color.bg },
     transitionProperty: 'width, transform, opacity',
     transitionDuration: dur.stage,
     transitionTimingFunction: ease.inOut,
@@ -240,6 +252,7 @@ export function App() {
   return (
     <div {...stylex.props(s.app)}>
       <AtmosphereCanvas />
+      <div aria-hidden {...stylex.props(s.veil, view.page && s.veilOn)} />
 
       <main {...stylex.props(s.stage, view.page && s.away)} inert={view.page}>
         <header {...stylex.props(s.top)}>
@@ -252,7 +265,7 @@ export function App() {
             흐름
           </button>
           <div {...stylex.props(s.topRight)}>
-            <PhaseBar />
+            <DisplayMenu />
             <Account />
           </div>
         </header>

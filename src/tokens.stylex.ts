@@ -12,6 +12,8 @@ export const color = stylex.defineVars({
   wash: 'rgb(var(--ink-rgb) / 0.07)',
   washStrong: 'rgb(var(--ink-rgb) / 0.13)',
   inverse: 'rgb(var(--paper-rgb))',
+  // 배경 장면 위에 글을 읽는 화면(달력·플래너·연간 계획)을 얹을 때 까는 종이
+  veil: 'rgb(var(--paper-rgb) / 0.9)',
 });
 
 export const ease = stylex.defineVars({
