@@ -1,13 +1,20 @@
 import { useEffect, useRef } from 'react';
 
-export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const reducedMotion = () =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * 캔버스를 요소 크기에 맞추고 매 프레임 draw 를 부른다.
  * draw 가 false 를 돌려주면 다음 invalidate() 까지 루프를 쉰다.
  */
 export function useCanvas(
-  draw: (ctx: CanvasRenderingContext2D, w: number, h: number, t: number, dt: number) => boolean | void,
+  draw: (
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    t: number,
+    dt: number,
+  ) => boolean | void,
   opts: { maxDpr?: number } = {},
 ) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -84,7 +91,14 @@ export function seeded(seed: number) {
   };
 }
 
-export function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function roundRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
   const rr = Math.max(0, Math.min(r, w / 2, h / 2));
   ctx.beginPath();
   ctx.moveTo(x + rr, y);

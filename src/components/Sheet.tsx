@@ -18,10 +18,22 @@ const CLOSE_DRAG = 90;
 
 const scrimIn = stylex.keyframes({ from: { opacity: 0 }, to: { opacity: 1 } });
 const scrimOut = stylex.keyframes({ from: { opacity: 1 }, to: { opacity: 0 } });
-const sheetIn = stylex.keyframes({ from: { transform: 'translateY(100%)' }, to: { transform: 'translateY(0)' } });
-const sheetOut = stylex.keyframes({ from: { transform: 'translateY(0)' }, to: { transform: 'translateY(100%)' } });
-const drawerIn = stylex.keyframes({ from: { transform: 'translateX(104%)' }, to: { transform: 'translateX(0)' } });
-const drawerOut = stylex.keyframes({ from: { transform: 'translateX(0)' }, to: { transform: 'translateX(104%)' } });
+const sheetIn = stylex.keyframes({
+  from: { transform: 'translateY(100%)' },
+  to: { transform: 'translateY(0)' },
+});
+const sheetOut = stylex.keyframes({
+  from: { transform: 'translateY(0)' },
+  to: { transform: 'translateY(100%)' },
+});
+const drawerIn = stylex.keyframes({
+  from: { transform: 'translateX(104%)' },
+  to: { transform: 'translateX(0)' },
+});
+const drawerOut = stylex.keyframes({
+  from: { transform: 'translateX(0)' },
+  to: { transform: 'translateX(104%)' },
+});
 const itemIn = stylex.keyframes({
   from: { opacity: 0, transform: 'translateY(10px)' },
   to: { opacity: 1, transform: 'translateY(0)' },
@@ -49,13 +61,19 @@ const s = stylex.create({
     bottom: 0,
     left: { default: 'auto', [PHONE]: 0 },
     width: { default: 'min(400px, 92vw)', [PHONE]: '100%' },
-    maxHeight: { default: 'none', [PHONE]: 'calc(100dvh - 48px - env(safe-area-inset-top))' },
+    maxHeight: {
+      default: 'none',
+      [PHONE]: 'calc(100dvh - 48px - env(safe-area-inset-top))',
+    },
     backgroundColor: color.surface,
     borderColor: color.line,
     borderStyle: 'solid',
     borderWidth: { default: '0 0 0 1px', [PHONE]: '1px 0 0' },
     borderRadius: { default: '18px 0 0 18px', [PHONE]: '22px 22px 0 0' },
-    boxShadow: { default: '-30px 0 70px -40px rgb(0 0 0 / 0.55)', [PHONE]: '0 -20px 60px -30px rgb(0 0 0 / 0.5)' },
+    boxShadow: {
+      default: '-30px 0 70px -40px rgb(0 0 0 / 0.55)',
+      [PHONE]: '0 -20px 60px -30px rgb(0 0 0 / 0.5)',
+    },
     animationName: { default: drawerIn, [PHONE]: sheetIn },
     animationDuration: '460ms',
     animationTimingFunction: ease.out,
@@ -72,26 +90,45 @@ const s = stylex.create({
     animationTimingFunction: ease.inOut,
   },
   // 끌기는 transform(등장 애니메이션)과 겹치지 않게 translate 로 따로 움직인다
-  settle: { transitionProperty: 'translate, bottom', transitionDuration: '360ms', transitionTimingFunction: ease.spring },
+  settle: {
+    transitionProperty: 'translate, bottom',
+    transitionDuration: '360ms',
+    transitionTimingFunction: ease.spring,
+  },
   grip: {
     display: { default: 'none', [PHONE]: 'flex' },
     justifyContent: 'center',
     alignItems: 'center',
     flexShrink: 0,
     height: 22,
-    '::before': { content: '""', width: 40, height: 4, borderRadius: 2, backgroundColor: color.line },
+    '::before': {
+      content: '""',
+      width: 40,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: color.line,
+    },
   },
   head: {
     display: 'flex',
     alignItems: 'center',
     gap: 8,
     flexShrink: 0,
-    paddingTop: { default: 'calc(14px + env(safe-area-inset-top))', [PHONE]: 2 },
+    paddingTop: {
+      default: 'calc(14px + env(safe-area-inset-top))',
+      [PHONE]: 2,
+    },
     paddingBottom: 6,
     paddingInline: '22px 10px',
     touchAction: { default: 'auto', [PHONE]: 'none' },
   },
-  titles: { display: 'flex', flexDirection: 'column', gap: 3, flexGrow: 1, minWidth: 0 },
+  titles: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 3,
+    flexGrow: 1,
+    minWidth: 0,
+  },
   title: { fontSize: 19, fontWeight: 800 },
   sub: { fontSize: type.small, color: color.inkSoft },
   body: {
@@ -160,7 +197,8 @@ export function Sheet({ open, onClose, title, subtitle, children }: Props) {
     return () => {
       cancelAnimationFrame(id);
       window.removeEventListener('keydown', key, true);
-      if (opener.current instanceof HTMLElement) opener.current.focus({ preventScroll: true });
+      if (opener.current instanceof HTMLElement)
+        opener.current.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -169,7 +207,11 @@ export function Sheet({ open, onClose, title, subtitle, children }: Props) {
   // 휴대폰: 머리 부분을 끌어 내리면 손가락을 따라오고, 충분히 내리면 닫힌다
   const dragHandlers = {
     onPointerDown: (e: React.PointerEvent) => {
-      if (!window.matchMedia('(max-width: 560px)').matches || (e.target as Element).closest('button')) return;
+      if (
+        !window.matchMedia('(max-width: 560px)').matches ||
+        (e.target as Element).closest('button')
+      )
+        return;
       e.currentTarget.setPointerCapture(e.pointerId);
       drag.current = { id: e.pointerId, y0: e.clientY, dy: 0 };
       setSettling(false);
@@ -203,18 +245,28 @@ export function Sheet({ open, onClose, title, subtitle, children }: Props) {
   return createPortal(
     <>
       {/* 포털이어도 React 이벤트는 여는 쪽으로 거슬러 오르므로, 시트 안의 손짓이 화면 넘기기가 되지 않게 막는다 */}
-      <div aria-hidden {...NO_SWIPE} onClick={onClose} {...stylex.props(s.scrim, leaving && s.scrimOut)} />
+      <div
+        aria-hidden
+        {...NO_SWIPE}
+        onClick={onClose}
+        {...stylex.props(s.scrim, leaving && s.scrimOut)}
+      />
       <div
         ref={panel}
         {...NO_SWIPE}
-        role="dialog"
-        aria-modal="true"
+        role='dialog'
+        aria-modal='true'
         aria-labelledby={titleId}
         {...stylex.props(s.panel, leaving && s.panelOut, settling && s.settle)}
         style={{
           translate: `0 ${dy}px`,
           // 휴대폰 바텀시트만 키보드 위로 올린다 (드로어는 화면 높이를 다 쓰므로 그대로 둔다)
-          ...(keyboard && phone ? { bottom: keyboard, maxHeight: `calc(100dvh - 48px - env(safe-area-inset-top) - ${keyboard}px)` } : null),
+          ...(keyboard && phone
+            ? {
+                bottom: keyboard,
+                maxHeight: `calc(100dvh - 48px - env(safe-area-inset-top) - ${keyboard}px)`,
+              }
+            : null),
         }}
       >
         <div aria-hidden {...stylex.props(s.grip)} {...dragHandlers} />
@@ -225,7 +277,12 @@ export function Sheet({ open, onClose, title, subtitle, children }: Props) {
             </span>
             {subtitle && <span {...stylex.props(s.sub)}>{subtitle}</span>}
           </div>
-          <button type="button" aria-label="닫기" onClick={onClose} {...stylex.props(ui.iconButton)}>
+          <button
+            type='button'
+            aria-label='닫기'
+            onClick={onClose}
+            {...stylex.props(ui.iconButton)}
+          >
             ×
           </button>
         </div>

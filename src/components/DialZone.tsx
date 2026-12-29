@@ -135,7 +135,17 @@ export function DialZone(p: Props) {
     const stepM = deg(Math.asin(clamp((0.36 * w) / Rm, 0, 1))) / 3;
     const drop = Rm * (1 - Math.cos(((stepM * Math.PI) / 180) * 3));
     const monthRow = Math.round(monthBase + 22 + drop * 0.9);
-    return { yearFont, monthFont, Ry, Rm, yearRow, buttonRow, stepY, stepM, monthRow };
+    return {
+      yearFont,
+      monthFont,
+      Ry,
+      Rm,
+      yearRow,
+      buttonRow,
+      stepY,
+      stepM,
+      monthRow,
+    };
   }, [W]);
 
   const yearItems: DialItem[] = useMemo(
@@ -149,18 +159,24 @@ export function DialZone(p: Props) {
     [p.years],
   );
   const monthItems: DialItem[] = useMemo(
-    () => Array.from({ length: 12 }, (_, i) => ({ key: i, label: `${i + 1}월` })),
+    () =>
+      Array.from({ length: 12 }, (_, i) => ({ key: i, label: `${i + 1}월` })),
     [],
   );
 
-  const yi = Math.max(0, p.years.findIndex((y) => y.year === p.year));
+  const yi = Math.max(
+    0,
+    p.years.findIndex((y) => y.year === p.year),
+  );
   const current = p.years[yi];
-  const height = p.engaged ? g.buttonRow + g.yearRow + g.monthRow : g.yearRow + 10;
+  const height = p.engaged
+    ? g.buttonRow + g.yearRow + g.monthRow
+    : g.yearRow + 10;
 
   return (
     <section
       ref={ref}
-      aria-label="연도와 월 선택"
+      aria-label='연도와 월 선택'
       {...stylex.props(s.zone)}
       style={{ height }}
       onPointerDownCapture={p.onActivity}
@@ -173,11 +189,14 @@ export function DialZone(p: Props) {
             {p.engaged && current?.enabled && (
               <button
                 key={p.year}
-                type="button"
+                type='button'
                 {...stylex.props(s.plan)}
                 onClick={(e) => {
                   const r = e.currentTarget.getBoundingClientRect();
-                  p.onOpenPlan({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+                  p.onOpenPlan({
+                    x: r.left + r.width / 2,
+                    y: r.top + r.height / 2,
+                  });
                 }}
               >
                 {p.year} 계획 {current.hasData ? '보기' : '쓰기'}
@@ -188,10 +207,13 @@ export function DialZone(p: Props) {
             )}
           </div>
 
-          <div {...stylex.props(s.row)} style={{ top: p.engaged ? g.buttonRow : 6 }}>
+          <div
+            {...stylex.props(s.row)}
+            style={{ top: p.engaged ? g.buttonRow : 6 }}
+          >
             <Dial
-              id="dial-year"
-              ariaLabel="연도"
+              id='dial-year'
+              ariaLabel='연도'
               items={yearItems}
               index={yi}
               onChange={(i) => p.onYear(p.years[i].year)}
@@ -213,7 +235,7 @@ export function DialZone(p: Props) {
             inert={!p.engaged}
           >
             <Dial
-              id="dial-month"
+              id='dial-month'
               ariaLabel={`${p.year}년의 월`}
               items={monthItems}
               index={p.monthCursor - 1}

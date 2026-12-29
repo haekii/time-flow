@@ -31,7 +31,14 @@ export const PHASES = [
   { id: 'dawn', ko: '새벽', en: 'DAWN', from: 4, to: 6.5, show: 5.4 },
   { id: 'morning', ko: '아침', en: 'MORNING', from: 6.5, to: 11, show: 8.6 },
   { id: 'day', ko: '낮', en: 'DAY', from: 11, to: 15, show: 13 },
-  { id: 'afternoon', ko: '오후', en: 'AFTERNOON', from: 15, to: 18, show: 16.4 },
+  {
+    id: 'afternoon',
+    ko: '오후',
+    en: 'AFTERNOON',
+    from: 15,
+    to: 18,
+    show: 16.4,
+  },
   { id: 'evening', ko: '저녁', en: 'EVENING', from: 18, to: 21, show: 19.3 },
   { id: 'night', ko: '밤', en: 'NIGHT', from: 21, to: 28, show: 23.2 },
 ] as const;
@@ -40,7 +47,11 @@ export type PhaseId = (typeof PHASES)[number]['id'];
 
 export function phaseOf(hour: number): (typeof PHASES)[number] {
   const h = ((hour % 24) + 24) % 24;
-  return PHASES.find((p) => (h >= p.from && h < p.to) || (h + 24 >= p.from && h + 24 < p.to)) ?? PHASES[5];
+  return (
+    PHASES.find(
+      (p) => (h >= p.from && h < p.to) || (h + 24 >= p.from && h + 24 < p.to),
+    ) ?? PHASES[5]
+  );
 }
 
 function sampleSky(hour: number) {
@@ -50,7 +61,11 @@ function sampleSky(hour: number) {
   const a = KEYS[i];
   const b = KEYS[i + 1];
   const t = (h - a[0]) / (b[0] - a[0]);
-  return { top: lerp3(a[1], b[1], t), bottom: lerp3(a[2], b[2], t), glow: lerp3(a[3], b[3], t) };
+  return {
+    top: lerp3(a[1], b[1], t),
+    bottom: lerp3(a[2], b[2], t),
+    glow: lerp3(a[3], b[3], t),
+  };
 }
 
 const lum = (c: RGB) => {
@@ -74,7 +89,9 @@ const targetHour = () => atmosphere.preview ?? realHour();
 
 function themeNow(): Theme {
   const { theme } = getDisplay();
-  return theme === 'auto' ? randomTheme(now(), phaseOf(targetHour()).id) : theme;
+  return theme === 'auto'
+    ? randomTheme(now(), phaseOf(targetHour()).id)
+    : theme;
 }
 
 /** 화면 전체가 공유하는 현재 분위기. 캔버스 루프가 매 프레임 갱신한다. */
@@ -94,7 +111,12 @@ const listeners = new Set<() => void>();
 let snapshot = '';
 
 function computeSnapshot() {
-  return [phaseOf(atmosphere.hour).id, atmosphere.preview ?? 'live', atmosphere.dark ? 'd' : 'l', atmosphere.theme].join('|');
+  return [
+    phaseOf(atmosphere.hour).id,
+    atmosphere.preview ?? 'live',
+    atmosphere.dark ? 'd' : 'l',
+    atmosphere.theme,
+  ].join('|');
 }
 
 export function subscribeAtmosphere(cb: () => void) {
@@ -112,9 +134,14 @@ function apply() {
   const room = roomLight(atmosphere.hour);
   const win = atmosphere.windowness;
   // 글자 뒤에 놓이는 바탕의 대표 색. 잉크는 이 색과 대비가 더 큰 쪽으로 고른다
-  const paper = lerp3(lerp3(sky.top, sky.bottom, 0.35), lerp3(room.wall, room.lit, 0.35), win);
+  const paper = lerp3(
+    lerp3(sky.top, sky.bottom, 0.35),
+    lerp3(room.wall, room.lit, 0.35),
+    win,
+  );
   const L = lum(paper);
-  const dark = (L + 0.05) / (lum(INK_DARK) + 0.05) < (lum(INK_LIGHT) + 0.05) / (L + 0.05);
+  const dark =
+    (L + 0.05) / (lum(INK_DARK) + 0.05) < (lum(INK_LIGHT) + 0.05) / (L + 0.05);
   atmosphere.sky = { ...sky, night: atmosphere.sky.night };
   atmosphere.paper = paper;
   atmosphere.dark = dark;
@@ -131,7 +158,9 @@ function apply() {
     root.style.setProperty('--surface-rgb', css(surface));
     root.style.setProperty('--ink-rgb', css(atmosphere.ink));
     root.style.colorScheme = dark ? 'dark' : 'light';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', `rgb(${edge.replace(/ /g, ',')})`);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', `rgb(${edge.replace(/ /g, ',')})`);
   }
   const s = computeSnapshot();
   if (s !== snapshot) {
@@ -141,7 +170,8 @@ function apply() {
 }
 
 /** v 를 goal 쪽으로 sec 초에 걸쳐 일정하게 옮긴다 */
-const toward = (v: number, goal: number, dt: number, sec: number) => v + clamp(goal - v, -dt / sec, dt / sec);
+const toward = (v: number, goal: number, dt: number, sec: number) =>
+  v + clamp(goal - v, -dt / sec, dt / sec);
 
 /** 한 프레임 진행. 미리보기 시각으로는 하루를 빠르게 감듯 이동한다. 값이 움직이는 중이면 true. */
 export function stepAtmosphere(dt: number): boolean {
@@ -149,7 +179,9 @@ export function stepAtmosphere(dt: number): boolean {
   let d = target - atmosphere.hour;
   d = ((((d + 12) % 24) + 24) % 24) - 12;
   const winding = Math.abs(d) > 0.004;
-  if (winding) atmosphere.hour = (atmosphere.hour + d * (1 - Math.exp(-dt * 2.6)) + 24) % 24;
+  if (winding)
+    atmosphere.hour =
+      (atmosphere.hour + d * (1 - Math.exp(-dt * 2.6)) + 24) % 24;
   else atmosphere.hour = target;
 
   atmosphere.theme = themeNow();

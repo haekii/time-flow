@@ -1,11 +1,25 @@
 import * as stylex from '@stylexjs/stylex';
 import { useMemo, useState } from 'react';
-import { emptyYear, getYearPlan, newGoal, routineStats, updateYearPlan, useDB, type Goal } from '../lib/store';
+import {
+  emptyYear,
+  getYearPlan,
+  newGoal,
+  routineStats,
+  updateYearPlan,
+  useDB,
+  type Goal,
+} from '../lib/store';
 import { dayKey, now, useSlowNow } from '../lib/time';
 import { color, dur, ease, type } from '../tokens.stylex';
 import { FlowBar } from './FlowBar';
 import { RoutineOverview, RoutineTrack } from './RoutineTrack';
-import { AutoTextarea, Check, ui, useKeepFocusVisible, useKeyboardInset } from './ui';
+import {
+  AutoTextarea,
+  Check,
+  ui,
+  useKeepFocusVisible,
+  useKeyboardInset,
+} from './ui';
 import { YearHeatmap } from './YearHeatmap';
 
 const MAX_GOALS = 5;
@@ -46,10 +60,19 @@ const s = stylex.create({
     animationTimingFunction: ease.out,
     animationFillMode: 'both',
   },
-  top: { display: 'flex', alignItems: 'center', height: 64, paddingTop: 12, paddingInline: 10 },
+  top: {
+    display: 'flex',
+    alignItems: 'center',
+    height: 64,
+    paddingTop: 12,
+    paddingInline: 10,
+  },
   grid: {
     display: 'grid',
-    gridTemplateColumns: { default: 'minmax(0, 5fr) minmax(0, 6fr)', '@media (max-width: 860px)': 'minmax(0, 1fr)' },
+    gridTemplateColumns: {
+      default: 'minmax(0, 5fr) minmax(0, 6fr)',
+      '@media (max-width: 860px)': 'minmax(0, 1fr)',
+    },
     columnGap: 'clamp(28px, 5vw, 80px)',
     rowGap: 40,
     maxWidth: 1280,
@@ -59,7 +82,12 @@ const s = stylex.create({
     paddingBottom: 'max(40px, env(safe-area-inset-bottom))',
   },
   col: { display: 'flex', flexDirection: 'column', minWidth: 0 },
-  enter: { animationName: rise, animationDuration: '760ms', animationTimingFunction: ease.out, animationFillMode: 'both' },
+  enter: {
+    animationName: rise,
+    animationDuration: '760ms',
+    animationTimingFunction: ease.out,
+    animationFillMode: 'both',
+  },
   year: {
     fontSize: 'clamp(88px, 15vw, 210px)',
     fontWeight: 900,
@@ -80,8 +108,18 @@ const s = stylex.create({
   },
   section: { marginTop: 34 },
   mapSection: { display: 'flex', flexDirection: 'column', gap: 14 },
-  goalsHead: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 6, marginTop: 8 },
-  count: { fontSize: type.small, color: color.inkSoft, fontVariantNumeric: 'tabular-nums' },
+  goalsHead: {
+    display: 'flex',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+    marginTop: 8,
+  },
+  count: {
+    fontSize: type.small,
+    color: color.inkSoft,
+    fontVariantNumeric: 'tabular-nums',
+  },
   goal: {
     display: 'grid',
     gridTemplateColumns: 'auto minmax(0, 1fr) auto',
@@ -91,7 +129,14 @@ const s = stylex.create({
     borderTopStyle: 'solid',
     borderTopColor: color.line,
   },
-  goalNo: { fontSize: 34, fontWeight: 200, lineHeight: '44px', fontVariantNumeric: 'tabular-nums', color: color.inkSoft, minWidth: 44 },
+  goalNo: {
+    fontSize: 34,
+    fontWeight: 200,
+    lineHeight: '44px',
+    fontVariantNumeric: 'tabular-nums',
+    color: color.inkSoft,
+    minWidth: 44,
+  },
   goalMain: { display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 },
   title: {
     width: '100%',
@@ -103,7 +148,12 @@ const s = stylex.create({
   titleDone: { color: color.inkSoft, textDecorationLine: 'line-through' },
   side: { display: 'flex', flexDirection: 'column', alignItems: 'center' },
   remove: { fontSize: 18, color: color.inkSoft },
-  confirm: { fontSize: type.small, fontWeight: 700, width: 'auto', paddingInline: 12 },
+  confirm: {
+    fontSize: type.small,
+    fontWeight: 700,
+    width: 'auto',
+    paddingInline: 12,
+  },
   add: { alignSelf: 'flex-start', marginTop: 8, marginLeft: -14 },
   note: { fontSize: type.small, color: color.inkSoft, marginTop: 10 },
 });
@@ -121,13 +171,24 @@ export function YearPage({ year, origin, leaving, onClose }: Props) {
   const plan = getYearPlan(db, year) ?? draft;
   const [confirm, setConfirm] = useState<string | null>(null);
   const clock = useSlowNow();
-  const todayKey = dayKey(clock.getFullYear(), clock.getMonth() + 1, clock.getDate());
+  const todayKey = dayKey(
+    clock.getFullYear(),
+    clock.getMonth() + 1,
+    clock.getDate(),
+  );
 
   const named = plan.goals.filter((g) => g.title.trim());
-  const statsById = new Map(named.map((g) => [g.id, routineStats(db, g.id, todayKey)]));
-  const anyRecord = [...statsById.values()].some((st) => st.first || st.planned.size);
+  const statsById = new Map(
+    named.map((g) => [g.id, routineStats(db, g.id, todayKey)]),
+  );
+  const anyRecord = [...statsById.values()].some(
+    (st) => st.first || st.planned.size,
+  );
   const patchGoal = (id: string, patch: Partial<Goal>) =>
-    updateYearPlan(year, { ...plan, goals: plan.goals.map((g) => (g.id === id ? { ...g, ...patch } : g)) });
+    updateYearPlan(year, {
+      ...plan,
+      goals: plan.goals.map((g) => (g.id === id ? { ...g, ...patch } : g)),
+    });
   const removeGoal = (g: Goal) => {
     const hasText = g.title.trim();
     if (hasText && confirm !== g.id) {
@@ -137,7 +198,10 @@ export function YearPage({ year, origin, leaving, onClose }: Props) {
     }
     setConfirm(null);
     const goals = plan.goals.filter((x) => x.id !== g.id);
-    updateYearPlan(year, { ...plan, goals: goals.length ? goals : [newGoal()] });
+    updateYearPlan(year, {
+      ...plan,
+      goals: goals.length ? goals : [newGoal()],
+    });
   };
   const yearProg = () => {
     const a = new Date(year, 0, 1).getTime();
@@ -150,15 +214,34 @@ export function YearPage({ year, origin, leaving, onClose }: Props) {
   useKeepFocusVisible(keyboard);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`${year}년 계획`} {...stylex.props(s.root, leaving && s.leaving)}>
-      {origin && !leaving && <span aria-hidden {...stylex.props(s.wave)} style={{ left: origin.x, top: origin.y }} />}
+    <div
+      role='dialog'
+      aria-modal='true'
+      aria-label={`${year}년 계획`}
+      {...stylex.props(s.root, leaving && s.leaving)}
+    >
+      {origin && !leaving && (
+        <span
+          aria-hidden
+          {...stylex.props(s.wave)}
+          style={{ left: origin.x, top: origin.y }}
+        />
+      )}
       <div {...stylex.props(s.top)}>
-        <button type="button" onClick={onClose} aria-label="메인 화면으로 돌아가기" {...stylex.props(ui.iconButton, ui.navButton)}>
+        <button
+          type='button'
+          onClick={onClose}
+          aria-label='메인 화면으로 돌아가기'
+          {...stylex.props(ui.iconButton, ui.navButton)}
+        >
           ←
         </button>
       </div>
 
-      <div {...stylex.props(s.grid)} style={keyboard ? { paddingBottom: keyboard + 40 } : undefined}>
+      <div
+        {...stylex.props(s.grid)}
+        style={keyboard ? { paddingBottom: keyboard + 40 } : undefined}
+      >
         <div {...stylex.props(s.col)}>
           <h2 {...stylex.props(s.year, s.enter)} style={delay(80)}>
             {year}
@@ -170,12 +253,17 @@ export function YearPage({ year, origin, leaving, onClose }: Props) {
             <span {...stylex.props(ui.label)}>올해의 한 문장</span>
             <AutoTextarea
               value={plan.motto}
-              placeholder="올해를 한 문장으로 적는다면"
-              onChange={(e) => updateYearPlan(year, { ...plan, motto: e.target.value })}
+              placeholder='올해를 한 문장으로 적는다면'
+              onChange={(e) =>
+                updateYearPlan(year, { ...plan, motto: e.target.value })
+              }
               xstyle={s.motto}
             />
           </label>
-          <div {...stylex.props(s.section, s.mapSection, s.enter)} style={delay(340)}>
+          <div
+            {...stylex.props(s.section, s.mapSection, s.enter)}
+            style={delay(340)}
+          >
             <span {...stylex.props(ui.label)}>365일 할 일</span>
             <YearHeatmap year={year} />
           </div>
@@ -200,27 +288,52 @@ export function YearPage({ year, origin, leaving, onClose }: Props) {
             </div>
           )}
           {plan.goals.map((g, i) => (
-            <div key={g.id} {...stylex.props(s.goal, s.enter)} style={delay(260 + i * 70)}>
+            <div
+              key={g.id}
+              {...stylex.props(s.goal, s.enter)}
+              style={delay(260 + i * 70)}
+            >
               <span aria-hidden {...stylex.props(s.goalNo)}>
                 {String(i + 1).padStart(2, '0')}
               </span>
               <div {...stylex.props(s.goalMain)}>
                 <input
                   value={g.title}
-                  placeholder={i === 0 ? '꾸준히 이어 갈 루틴 하나' : '목표 루틴'}
+                  placeholder={
+                    i === 0 ? '꾸준히 이어 갈 루틴 하나' : '목표 루틴'
+                  }
                   aria-label={`목표 루틴 ${i + 1}`}
                   onChange={(e) => patchGoal(g.id, { title: e.target.value })}
                   {...stylex.props(s.title, g.done && s.titleDone)}
                 />
-                {statsById.has(g.id) && <RoutineTrack stats={statsById.get(g.id)!} today={todayKey} title={g.title} />}
+                {statsById.has(g.id) && (
+                  <RoutineTrack
+                    stats={statsById.get(g.id)!}
+                    today={todayKey}
+                    title={g.title}
+                  />
+                )}
               </div>
               <div {...stylex.props(s.side)}>
-                <Check checked={g.done} onChange={(v) => patchGoal(g.id, { done: v })} label={`목표 루틴 ${i + 1} 달성`} variant="round" />
+                <Check
+                  checked={g.done}
+                  onChange={(v) => patchGoal(g.id, { done: v })}
+                  label={`목표 루틴 ${i + 1} 달성`}
+                  variant='round'
+                />
                 <button
-                  type="button"
-                  aria-label={confirm === g.id ? `목표 루틴 ${i + 1} 정말 지우기` : `목표 루틴 ${i + 1} 지우기`}
+                  type='button'
+                  aria-label={
+                    confirm === g.id
+                      ? `목표 루틴 ${i + 1} 정말 지우기`
+                      : `목표 루틴 ${i + 1} 지우기`
+                  }
                   onClick={() => removeGoal(g)}
-                  {...stylex.props(ui.iconButton, s.remove, confirm === g.id && s.confirm)}
+                  {...stylex.props(
+                    ui.iconButton,
+                    s.remove,
+                    confirm === g.id && s.confirm,
+                  )}
                 >
                   {confirm === g.id ? '지울까요?' : '×'}
                 </button>
@@ -229,14 +342,21 @@ export function YearPage({ year, origin, leaving, onClose }: Props) {
           ))}
           {plan.goals.length < MAX_GOALS ? (
             <button
-              type="button"
-              onClick={() => updateYearPlan(year, { ...plan, goals: [...plan.goals, newGoal()] })}
+              type='button'
+              onClick={() =>
+                updateYearPlan(year, {
+                  ...plan,
+                  goals: [...plan.goals, newGoal()],
+                })
+              }
               {...stylex.props(ui.textButton, s.add)}
             >
               <span aria-hidden>+</span> 목표 루틴 추가
             </button>
           ) : (
-            <p {...stylex.props(s.note)}>목표 루틴은 다섯 개까지. 적을수록 끝까지 갑니다.</p>
+            <p {...stylex.props(s.note)}>
+              목표 루틴은 다섯 개까지. 적을수록 끝까지 갑니다.
+            </p>
           )}
         </div>
       </div>

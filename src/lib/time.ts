@@ -42,13 +42,21 @@ export function yearProgress(d: Date): number {
 
 export function daysLeftInYear(d: Date): number {
   const end = new Date(d.getFullYear() + 1, 0, 1).getTime();
-  const today = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+  const today = new Date(
+    d.getFullYear(),
+    d.getMonth(),
+    d.getDate() + 1,
+  ).getTime();
   return Math.round((end - today) / 86400000);
 }
 
 /** 오늘이 끝날 때까지 남은 초 */
 export function secondsLeftToday(d: Date): number {
-  const end = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+  const end = new Date(
+    d.getFullYear(),
+    d.getMonth(),
+    d.getDate() + 1,
+  ).getTime();
   return Math.max(0, Math.floor((end - d.getTime()) / 1000));
 }
 
@@ -58,16 +66,37 @@ export function monthProgress(year: number, month: number, d: Date): number {
   return Math.min(1, Math.max(0, (d.getTime() - a) / (b - a)));
 }
 
-export const WEEKDAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+export const WEEKDAYS = [
+  '일요일',
+  '월요일',
+  '화요일',
+  '수요일',
+  '목요일',
+  '금요일',
+  '토요일',
+];
 export const WEEKDAYS_SHORT = ['일', '월', '화', '수', '목', '금', '토'];
 export const WEEKDAYS_EN = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 export const MONTHS_EN = [
-  'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
-  'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER',
+  'JANUARY',
+  'FEBRUARY',
+  'MARCH',
+  'APRIL',
+  'MAY',
+  'JUNE',
+  'JULY',
+  'AUGUST',
+  'SEPTEMBER',
+  'OCTOBER',
+  'NOVEMBER',
+  'DECEMBER',
 ];
 
 export const pad2 = (n: number) => String(n).padStart(2, '0');
-export const dayKey = (y: number, m: number, d: number) => `${y}-${pad2(m)}-${pad2(d)}`;
+export const dayKey = (y: number, m: number, d: number) =>
+  `${y}-${pad2(m)}-${pad2(d)}`;
 /** 'YYYY-MM-DD' 를 그날 0시의 Date 로 */
-export const parseDayKey = (k: string) => new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
-export const daysInMonth = (y: number, m: number) => new Date(y, m, 0).getDate();
+export const parseDayKey = (k: string) =>
+  new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
+export const daysInMonth = (y: number, m: number) =>
+  new Date(y, m, 0).getDate();

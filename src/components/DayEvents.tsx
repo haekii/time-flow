@@ -1,6 +1,12 @@
 import * as stylex from '@stylexjs/stylex';
 import { useRef, useState, type FormEvent } from 'react';
-import { addEvent, getDay, removeEvent, updateEvent, useDB } from '../lib/store';
+import {
+  addEvent,
+  getDay,
+  removeEvent,
+  updateEvent,
+  useDB,
+} from '../lib/store';
 import { parseDayKey, WEEKDAYS } from '../lib/time';
 import { color, dur, ease, radius, type } from '../tokens.stylex';
 import { Sheet } from './Sheet';
@@ -45,12 +51,18 @@ const s = stylex.create({
     outlineColor: color.ink,
     outlineOffset: 2,
   },
-  add: { backgroundColor: { default: color.washStrong, ':active': color.wash } },
+  add: {
+    backgroundColor: { default: color.washStrong, ':active': color.wash },
+  },
   go: {
     borderWidth: 1,
     borderStyle: 'solid',
     borderColor: color.lineStrong,
-    backgroundColor: { default: 'transparent', ':hover': { default: null, '@media (hover: hover)': color.wash }, ':active': color.washStrong },
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': { default: null, '@media (hover: hover)': color.wash },
+      ':active': color.washStrong,
+    },
   },
   list: { display: 'flex', flexDirection: 'column', gap: 6, marginTop: 10 },
   // 왼쪽에만 진한 선이 그어진 쪽지 한 장
@@ -68,7 +80,11 @@ const s = stylex.create({
     fontSize: type.body,
     fontWeight: 600,
     color: color.ink,
-    backgroundColor: { default: color.wash, ':hover': { default: null, '@media (hover: hover)': color.washStrong }, ':active': color.washStrong },
+    backgroundColor: {
+      default: color.wash,
+      ':hover': { default: null, '@media (hover: hover)': color.washStrong },
+      ':active': color.washStrong,
+    },
     transitionProperty: 'background-color, scale',
     transitionDuration: dur.tap,
     // 등장 애니메이션이 transform 을 쥐고 있어 누름 반응은 scale 로 한다
@@ -82,7 +98,12 @@ const s = stylex.create({
     animationTimingFunction: ease.out,
     animationFillMode: 'both',
   },
-  itemText: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  itemText: {
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
   // 네 번째부터는 접혀 있다가 높이가 자라며 펼쳐진다
   fold: {
     display: 'grid',
@@ -93,12 +114,40 @@ const s = stylex.create({
     transitionTimingFunction: ease.out,
   },
   foldOpen: { gridTemplateRows: '1fr', marginTop: 0 },
-  foldInner: { display: 'flex', flexDirection: 'column', gap: 6, minHeight: 0, overflow: 'hidden' },
-  more: { alignSelf: 'flex-start', marginLeft: -10, fontSize: type.small, color: color.inkSoft },
-  chevron: { transitionProperty: 'rotate', transitionDuration: dur.quick, transitionTimingFunction: ease.out },
+  foldInner: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 6,
+    minHeight: 0,
+    overflow: 'hidden',
+  },
+  more: {
+    alignSelf: 'flex-start',
+    marginLeft: -10,
+    fontSize: type.small,
+    color: color.inkSoft,
+  },
+  chevron: {
+    transitionProperty: 'rotate',
+    transitionDuration: dur.quick,
+    transitionTimingFunction: ease.out,
+  },
   chevronOpen: { rotate: '180deg' },
-  empty: { marginTop: 12, paddingInline: 4, fontSize: type.small, color: color.inkSoft, wordBreak: 'keep-all', overflowWrap: 'break-word' },
-  form: { display: 'flex', flexDirection: 'column', gap: 14, paddingInline: 10, paddingTop: 4 },
+  empty: {
+    marginTop: 12,
+    paddingInline: 4,
+    fontSize: type.small,
+    color: color.inkSoft,
+    wordBreak: 'keep-all',
+    overflowWrap: 'break-word',
+  },
+  form: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 14,
+    paddingInline: 10,
+    paddingTop: 4,
+  },
   input: {
     width: '100%',
     height: 52,
@@ -112,7 +161,10 @@ const s = stylex.create({
     transitionDuration: dur.quick,
     '::placeholder': { color: color.inkFaint },
   },
-  submit: { backgroundColor: { default: color.ink, ':active': color.lineStrong }, color: color.inverse },
+  submit: {
+    backgroundColor: { default: color.ink, ':active': color.lineStrong },
+    color: color.inverse,
+  },
   submitOff: { opacity: 0.4 },
   remove: { alignSelf: 'center', color: color.inkSoft },
 });
@@ -158,8 +210,8 @@ export function DayEvents({ dateKey, onOpenPlanner }: Props) {
   const item = (ev: { id: string; title: string }, i: number) => (
     <button
       key={ev.id}
-      type="button"
-      aria-haspopup="dialog"
+      type='button'
+      aria-haspopup='dialog'
       aria-label={`일정 "${ev.title}" 고치기`}
       title={ev.title}
       onClick={() => openSheet(ev.id, ev.title)}
@@ -175,18 +227,32 @@ export function DayEvents({ dateKey, onOpenPlanner }: Props) {
       <div {...stylex.props(s.actions)}>
         <button
           ref={addRef}
-          type="button"
-          aria-haspopup="dialog"
+          type='button'
+          aria-haspopup='dialog'
           aria-expanded={sheet && !target}
           onClick={() => openSheet(null, '')}
           {...stylex.props(s.btn, s.add)}
         >
-          <svg width="12" height="12" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
-            <path d="M5 1.5v7M1.5 5h7" />
+          <svg
+            width='12'
+            height='12'
+            viewBox='0 0 10 10'
+            fill='none'
+            stroke='currentColor'
+            strokeWidth='1.6'
+            strokeLinecap='round'
+            aria-hidden
+          >
+            <path d='M5 1.5v7M1.5 5h7' />
           </svg>
           일정 추가
         </button>
-        <button type="button" aria-label={`${dayText} 플래너로 이동`} onClick={onOpenPlanner} {...stylex.props(s.btn, s.go)}>
+        <button
+          type='button'
+          aria-label={`${dayText} 플래너로 이동`}
+          onClick={onOpenPlanner}
+          {...stylex.props(s.btn, s.go)}
+        >
           플래너로 이동
         </button>
       </div>
@@ -200,18 +266,32 @@ export function DayEvents({ dateKey, onOpenPlanner }: Props) {
           {events.slice(0, SHOWN).map(item)}
           {rest.length > 0 && (
             <>
-              <div inert={!expanded} {...stylex.props(s.fold, expanded && s.foldOpen)}>
+              <div
+                inert={!expanded}
+                {...stylex.props(s.fold, expanded && s.foldOpen)}
+              >
                 <div {...stylex.props(s.foldInner)}>{rest.map(item)}</div>
               </div>
               <button
-                type="button"
+                type='button'
                 aria-expanded={expanded}
                 onClick={() => setMore(!expanded)}
                 {...stylex.props(ui.textButton, s.more)}
               >
                 {expanded ? '접기' : `더보기 ${rest.length}건`}
-                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden {...stylex.props(s.chevron, expanded && s.chevronOpen)}>
-                  <path d="M2 3.5l3 3 3-3" />
+                <svg
+                  width='10'
+                  height='10'
+                  viewBox='0 0 10 10'
+                  fill='none'
+                  stroke='currentColor'
+                  strokeWidth='1.6'
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                  aria-hidden
+                  {...stylex.props(s.chevron, expanded && s.chevronOpen)}
+                >
+                  <path d='M2 3.5l3 3 3-3' />
                 </svg>
               </button>
             </>
@@ -219,30 +299,42 @@ export function DayEvents({ dateKey, onOpenPlanner }: Props) {
         </div>
       )}
 
-      <Sheet open={sheet} onClose={() => setSheet(false)} title={target ? '일정 고치기' : '일정 추가'} subtitle={dayText}>
+      <Sheet
+        open={sheet}
+        onClose={() => setSheet(false)}
+        title={target ? '일정 고치기' : '일정 추가'}
+        subtitle={dayText}
+      >
         <form onSubmit={submit} {...stylex.props(s.form)}>
           <input
             data-autofocus
             value={draft}
             maxLength={60}
-            aria-label="일정 제목"
-            placeholder="어떤 일정인가요"
-            enterKeyHint="done"
+            aria-label='일정 제목'
+            placeholder='어떤 일정인가요'
+            enterKeyHint='done'
             onChange={(e) => setDraft(e.target.value)}
             {...stylex.props(s.input)}
           />
-          <button type="submit" aria-disabled={!title} {...stylex.props(s.btn, s.submit, !title && s.submitOff)}>
+          <button
+            type='submit'
+            aria-disabled={!title}
+            {...stylex.props(s.btn, s.submit, !title && s.submitOff)}
+          >
             {target ? '저장' : '추가'}
           </button>
           {target && (
             <button
-              type="button"
+              type='button'
               onClick={() => {
                 if (!sheet) return;
                 removeEvent(dateKey, target);
                 setSheet(false);
                 // 시트를 연 일정 쪽지가 사라졌으니, 시트가 초점을 돌려준 뒤 일정 추가 버튼으로 옮긴다
-                window.setTimeout(() => addRef.current?.focus({ preventScroll: true }), 0);
+                window.setTimeout(
+                  () => addRef.current?.focus({ preventScroll: true }),
+                  0,
+                );
               }}
               {...stylex.props(ui.textButton, s.remove)}
             >

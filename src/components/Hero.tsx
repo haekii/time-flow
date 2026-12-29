@@ -1,6 +1,14 @@
 import * as stylex from '@stylexjs/stylex';
 import { useLayout } from '../lib/display';
-import { daysLeftInYear, now, pad2, secondsLeftToday, useSecond, WEEKDAYS, yearProgress } from '../lib/time';
+import {
+  daysLeftInYear,
+  now,
+  pad2,
+  secondsLeftToday,
+  useSecond,
+  WEEKDAYS,
+  yearProgress,
+} from '../lib/time';
 import { color, dur, ease } from '../tokens.stylex';
 import { FlowBar } from './FlowBar';
 import { RollChar, RollText } from './Roll';
@@ -38,9 +46,20 @@ const s = stylex.create({
     animationFillMode: 'both',
   },
   // 넓은 화면에서는 글자를 하늘 쪽으로 올려 수평선과 저녁 해를 비워 둔다
-  layerWide: { alignItems: { default: 'center', [LANDSCAPE]: 'flex-start' }, paddingTop: { default: 0, [LANDSCAPE]: '3.5cqb' } },
-  layerOut: { animationName: exit, animationDuration: `${EXIT_MS}ms`, pointerEvents: 'none' },
-  digits: { display: 'inline-flex', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' },
+  layerWide: {
+    alignItems: { default: 'center', [LANDSCAPE]: 'flex-start' },
+    paddingTop: { default: 0, [LANDSCAPE]: '3.5cqb' },
+  },
+  layerOut: {
+    animationName: exit,
+    animationDuration: `${EXIT_MS}ms`,
+    pointerEvents: 'none',
+  },
+  digits: {
+    display: 'inline-flex',
+    whiteSpace: 'nowrap',
+    fontVariantNumeric: 'tabular-nums',
+  },
   colon: { opacity: 0.6 },
   soft: { color: color.inkSoft, fontWeight: 500 },
   gap: { display: 'inline-block', width: '0.32em' },
@@ -48,7 +67,15 @@ const s = stylex.create({
 
 // 가로: 연도 · 게이지 · 남은 시간이 같은 폭을 공유하는 한 덩어리. 안쪽 치수는 전부 이 폭의 비율(cqi)이다.
 const wide = stylex.create({
-  block: { width: { default: 'min(88cqi, 110cqb, 1080px)', [LANDSCAPE]: 'min(88cqi, 92cqb, 1080px)' }, containerType: 'inline-size', display: 'flex', flexDirection: 'column' },
+  block: {
+    width: {
+      default: 'min(88cqi, 110cqb, 1080px)',
+      [LANDSCAPE]: 'min(88cqi, 92cqb, 1080px)',
+    },
+    containerType: 'inline-size',
+    display: 'flex',
+    flexDirection: 'column',
+  },
   year: {
     display: 'flex',
     justifyContent: 'space-between',
@@ -58,11 +85,33 @@ const wide = stylex.create({
     letterSpacing: '-0.02em',
   },
   gauge: { height: 'max(44px, 8.4cqi)', marginTop: '3.8cqi' },
-  left: { display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: '5cqi', whiteSpace: 'nowrap' },
+  left: {
+    display: 'flex',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    marginTop: '5cqi',
+    whiteSpace: 'nowrap',
+  },
   days: { display: 'flex', alignItems: 'baseline' },
-  daysNum: { fontSize: '26cqi', fontWeight: 200, lineHeight: 0.74, letterSpacing: '-0.05em', marginLeft: '-1cqi' },
-  daysUnit: { fontSize: '5.4cqi', fontWeight: 700, lineHeight: 1, marginLeft: '1.8cqi' },
-  rest: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '1.4cqi' },
+  daysNum: {
+    fontSize: '26cqi',
+    fontWeight: 200,
+    lineHeight: 0.74,
+    letterSpacing: '-0.05em',
+    marginLeft: '-1cqi',
+  },
+  daysUnit: {
+    fontSize: '5.4cqi',
+    fontWeight: 700,
+    lineHeight: 1,
+    marginLeft: '1.8cqi',
+  },
+  rest: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+    gap: '1.4cqi',
+  },
   restTime: { fontSize: '8.6cqi', fontWeight: 200, lineHeight: 1 },
   restWord: { fontSize: 'max(16px, 4.4cqi)', fontWeight: 700, lineHeight: 1 },
   now: {
@@ -85,7 +134,12 @@ const wide = stylex.create({
 // 세로: 연도를 눕혀 화면 높이를 채우고, 그 옆에 남은 시간을 둔다. 390 × 620 을 기준으로 비례한다.
 // 눕힌 글자에서는 cqi 가 높이를 가리키므로 안쪽 치수는 폭의 비율(cqw)로 쓴다.
 const tall = stylex.create({
-  block: { width: 'min(100cqi, 62cqb, 560px)', aspectRatio: '390 / 612', containerType: 'inline-size', position: 'relative' },
+  block: {
+    width: 'min(100cqi, 62cqb, 560px)',
+    aspectRatio: '390 / 612',
+    containerType: 'inline-size',
+    position: 'relative',
+  },
   year: {
     position: 'absolute',
     top: 0,
@@ -110,15 +164,38 @@ const tall = stylex.create({
     transitionDuration: dur.stage,
     transitionTimingFunction: ease.inOut,
   },
-  side: { position: 'absolute', top: '2cqw', left: '56.9cqw', right: '4.1cqw', display: 'flex', flexDirection: 'column' },
+  side: {
+    position: 'absolute',
+    top: '2cqw',
+    left: '56.9cqw',
+    right: '4.1cqw',
+    display: 'flex',
+    flexDirection: 'column',
+  },
   left: { display: 'flex', flexDirection: 'column', whiteSpace: 'nowrap' },
   title: { fontSize: 'max(14px, 4.36cqw)', fontWeight: 700, lineHeight: 1.2 },
   days: { display: 'flex', alignItems: 'baseline', marginTop: '5.1cqw' },
-  daysNum: { fontSize: '26.2cqw', fontWeight: 200, lineHeight: 0.74, letterSpacing: '-0.05em', marginLeft: '-0.8cqw' },
-  daysUnit: { fontSize: '6.2cqw', fontWeight: 700, lineHeight: 1, marginLeft: '1.5cqw' },
+  daysNum: {
+    fontSize: '26.2cqw',
+    fontWeight: 200,
+    lineHeight: 0.74,
+    letterSpacing: '-0.05em',
+    marginLeft: '-0.8cqw',
+  },
+  daysUnit: {
+    fontSize: '6.2cqw',
+    fontWeight: 700,
+    lineHeight: 1,
+    marginLeft: '1.5cqw',
+  },
   // 100일이 넘으면 세 자리가 옆 칸에 들어가게 줄인다
   daysNum3: { fontSize: '16.8cqw' },
-  restTime: { marginTop: '4.6cqw', fontSize: '7.95cqw', fontWeight: 200, lineHeight: 1 },
+  restTime: {
+    marginTop: '4.6cqw',
+    fontSize: '7.95cqw',
+    fontWeight: 200,
+    lineHeight: 1,
+  },
   now: {
     display: 'flex',
     flexDirection: 'column',
@@ -131,7 +208,12 @@ const tall = stylex.create({
     whiteSpace: 'nowrap',
   },
   nowWord: { fontSize: 'max(12px, 3.3cqw)' },
-  nowTime: { fontSize: '5.6cqw', fontWeight: 700, lineHeight: 1.1, marginLeft: '-0.5cqw' },
+  nowTime: {
+    fontSize: '5.6cqw',
+    fontWeight: 700,
+    lineHeight: 1.1,
+    marginLeft: '-0.5cqw',
+  },
   date: { fontSize: 'max(13px, 3.85cqw)', fontWeight: 700 },
 });
 
@@ -139,7 +221,7 @@ const tall = stylex.create({
 function Clock({ h, m, sec }: { h: number; m: number; sec: number }) {
   const colon = (
     <span {...stylex.props(s.colon)}>
-      <RollChar ch=":" width="narrow" />
+      <RollChar ch=':' width='narrow' />
     </span>
   );
   return (
@@ -155,10 +237,12 @@ function Clock({ h, m, sec }: { h: number; m: number; sec: number }) {
 
 function Today({ d }: { d: Date }) {
   return (
-    <time dateTime={`${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`}>
-      <RollText text={String(d.getMonth() + 1)} width="auto" />월
+    <time
+      dateTime={`${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`}
+    >
+      <RollText text={String(d.getMonth() + 1)} width='auto' />월
       <span {...stylex.props(s.gap)} />
-      <RollText text={String(d.getDate())} width="auto" />일
+      <RollText text={String(d.getDate())} width='auto' />일
       <span {...stylex.props(s.gap)} />
       {WEEKDAYS[d.getDay()]}
     </time>
@@ -176,26 +260,49 @@ export function Hero() {
   const days = daysLeftInYear(d);
   const left = secondsLeftToday(d);
   const gone = yearProgress(d);
-  const leftClock = <Clock h={Math.floor(left / 3600)} m={Math.floor(left / 60) % 60} sec={left % 60} />;
-  const nowClock = <Clock h={d.getHours()} m={d.getMinutes()} sec={d.getSeconds()} />;
+  const leftClock = (
+    <Clock
+      h={Math.floor(left / 3600)}
+      m={Math.floor(left / 60) % 60}
+      sec={left % 60}
+    />
+  );
+  const nowClock = (
+    <Clock h={d.getHours()} m={d.getMinutes()} sec={d.getSeconds()} />
+  );
   const leftLabel = `올해 남은 시간 ${days}일 ${Math.floor(left / 3600)}시간 ${Math.floor(left / 60) % 60}분`;
   const goneLabel = `올해의 ${(gone * 100).toFixed(1)}퍼센트가 지났습니다`;
 
   return (
     <section {...stylex.props(s.area)}>
       {wideView.mounted && (
-        <div aria-hidden={wideView.leaving || undefined} {...stylex.props(s.layer, s.layerWide, wideView.leaving && s.layerOut)}>
+        <div
+          aria-hidden={wideView.leaving || undefined}
+          {...stylex.props(
+            s.layer,
+            s.layerWide,
+            wideView.leaving && s.layerOut,
+          )}
+        >
           <div {...stylex.props(wide.block)}>
             <h1 {...stylex.props(wide.year)} aria-label={`${year}년`}>
-              <RollText text={String(year)} width="auto" />
+              <RollText text={String(year)} width='auto' />
             </h1>
-            <div {...stylex.props(wide.gauge)} role="img" aria-label={goneLabel}>
+            <div
+              {...stylex.props(wide.gauge)}
+              role='img'
+              aria-label={goneLabel}
+            >
               <FlowBar progress={() => yearProgress(now())} months={{ year }} />
             </div>
-            <div {...stylex.props(wide.left)} role="timer" aria-label={leftLabel}>
+            <div
+              {...stylex.props(wide.left)}
+              role='timer'
+              aria-label={leftLabel}
+            >
               <span {...stylex.props(wide.days)}>
                 <span {...stylex.props(wide.daysNum)}>
-                  <RollText text={String(days)} width="auto" />
+                  <RollText text={String(days)} width='auto' />
                 </span>
                 <span {...stylex.props(wide.daysUnit)}>일</span>
               </span>
@@ -216,22 +323,41 @@ export function Hero() {
       )}
 
       {tallView.mounted && (
-        <div aria-hidden={tallView.leaving || undefined} {...stylex.props(s.layer, tallView.leaving && s.layerOut)}>
+        <div
+          aria-hidden={tallView.leaving || undefined}
+          {...stylex.props(s.layer, tallView.leaving && s.layerOut)}
+        >
           <div {...stylex.props(tall.block)}>
-            <h1 key={year} {...stylex.props(tall.year)} aria-label={`${year}년, ${goneLabel}`}>
+            <h1
+              key={year}
+              {...stylex.props(tall.year)}
+              aria-label={`${year}년, ${goneLabel}`}
+            >
               <span aria-hidden {...stylex.props(tall.rest)}>
                 {year}
               </span>
-              <span aria-hidden {...stylex.props(tall.gone)} style={{ clipPath: `inset(0 0 ${((1 - gone) * 100).toFixed(2)}% 0)` }}>
+              <span
+                aria-hidden
+                {...stylex.props(tall.gone)}
+                style={{
+                  clipPath: `inset(0 0 ${((1 - gone) * 100).toFixed(2)}% 0)`,
+                }}
+              >
                 {year}
               </span>
             </h1>
             <div {...stylex.props(tall.side)}>
-              <div {...stylex.props(tall.left)} role="timer" aria-label={leftLabel}>
+              <div
+                {...stylex.props(tall.left)}
+                role='timer'
+                aria-label={leftLabel}
+              >
                 <span {...stylex.props(tall.title)}>올해 남은 시간</span>
                 <span {...stylex.props(tall.days)}>
-                  <span {...stylex.props(tall.daysNum, days > 99 && tall.daysNum3)}>
-                    <RollText text={String(days)} width="auto" />
+                  <span
+                    {...stylex.props(tall.daysNum, days > 99 && tall.daysNum3)}
+                  >
+                    <RollText text={String(days)} width='auto' />
                   </span>
                   <span {...stylex.props(tall.daysUnit)}>일</span>
                 </span>

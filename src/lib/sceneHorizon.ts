@@ -1,5 +1,17 @@
 import { rgba, seeded } from './canvas';
-import { BLACK, clamp, lerp, lerp3, phaseWeights, radial, TAU, vertical, WHITE, type RGB, type SceneSky } from './scene';
+import {
+  BLACK,
+  clamp,
+  lerp,
+  lerp3,
+  phaseWeights,
+  radial,
+  TAU,
+  vertical,
+  WHITE,
+  type RGB,
+  type SceneSky,
+} from './scene';
 
 /**
  * 해와 달이 지나는 자리 (화면 폭의 비율): [해가 뜨는 곳, 해가 옮겨 가는 폭, 달이 뜨는 곳, 달이 옮겨 가는 폭, 달의 높이(화면 높이의 비율)].
@@ -23,10 +35,23 @@ const STARS = Array.from({ length: 130 }, () => ({
   speed: 0.4 + rnd() * 1.6,
   phase: rnd() * TAU,
 }));
-const GLINTS = Array.from({ length: 220 }, () => ({ x: rnd(), y: rnd(), phase: rnd() * TAU, speed: 0.5 + rnd() }));
+const GLINTS = Array.from({ length: 220 }, () => ({
+  x: rnd(),
+  y: rnd(),
+  phase: rnd() * TAU,
+  speed: 0.5 + rnd(),
+}));
 
 /** 수평선: 해와 달이 호를 그리며 지나고, 물결이 그 빛을 받는다 */
-export function drawHorizon(ctx: CanvasRenderingContext2D, W: number, H: number, hour: number, t: number, sky: SceneSky, path: SkyPath) {
+export function drawHorizon(
+  ctx: CanvasRenderingContext2D,
+  W: number,
+  H: number,
+  hour: number,
+  t: number,
+  sky: SceneSky,
+  path: SkyPath,
+) {
   const [dawn, morning, day, afternoon, evening, night] = phaseWeights(hour);
   const { top, bottom, glow } = sky;
   // 밝은 화면의 값과 어두운 화면의 값 사이
@@ -36,7 +61,11 @@ export function drawHorizon(ctx: CanvasRenderingContext2D, W: number, H: number,
   const M = Math.min(W, H * 0.56);
   const hz = H * 0.735;
 
-  ctx.fillStyle = vertical(ctx, 0, hz, [[0, top, 1], [0.45, lerp3(top, bottom, 0.3), 1], [1, bottom, 1]]);
+  ctx.fillStyle = vertical(ctx, 0, hz, [
+    [0, top, 1],
+    [0.45, lerp3(top, bottom, 0.3), 1],
+    [1, bottom, 1],
+  ]);
   ctx.fillRect(0, 0, W, hz + 1);
 
   // 해의 자리: 뜨고 지는 때에는 수평선에 걸리고 한낮에 가장 높다
@@ -60,7 +89,10 @@ export function drawHorizon(ctx: CanvasRenderingContext2D, W: number, H: number,
   const stars = clamp(night + dawn * 0.35 + evening * 0.25);
   if (stars > 0.02) {
     for (const s of STARS) {
-      ctx.fillStyle = rgba(glow, stars * (0.25 + 0.7 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase))));
+      ctx.fillStyle = rgba(
+        glow,
+        stars * (0.25 + 0.7 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase))),
+      );
       ctx.beginPath();
       ctx.arc(s.x * W, s.y * hz, (s.r * M) / 390, 0, TAU);
       ctx.fill();
@@ -100,12 +132,18 @@ export function drawHorizon(ctx: CanvasRenderingContext2D, W: number, H: number,
     ctx.lineWidth = 1;
     for (let i = 0; i < 7; i++) {
       const u = (i / 7 + t * 0.028) % 1;
-      ctx.strokeStyle = rgba(ink, 0.2 * rings * Math.sin(Math.PI * u) * (1 - u * 0.5));
+      ctx.strokeStyle = rgba(
+        ink,
+        0.2 * rings * Math.sin(Math.PI * u) * (1 - u * 0.5),
+      );
       ctx.beginPath();
       ctx.arc(sx, sy, R * (1.1 + u * 5), 0, TAU);
       ctx.stroke();
     }
-    ctx.fillStyle = vertical(ctx, sy - R, sy + R, [[0, WHITE, sunOn], [1, lerp3(glow, bottom, nd(0.25, 0.12)), sunOn]]);
+    ctx.fillStyle = vertical(ctx, sy - R, sy + R, [
+      [0, WHITE, sunOn],
+      [1, lerp3(glow, bottom, nd(0.25, 0.12)), sunOn],
+    ]);
     ctx.beginPath();
     ctx.arc(sx, sy, R, 0, TAU);
     ctx.fill();
@@ -113,7 +151,13 @@ export function drawHorizon(ctx: CanvasRenderingContext2D, W: number, H: number,
       // 저녁 해를 가로지르는 가는 틈
       ctx.clip();
       ctx.fillStyle = rgba(bottom, evening * 0.9);
-      for (let i = 0; i < 6; i++) ctx.fillRect(sx - R, sy + R * (-0.42 + i * 0.17) + Math.sin(t * 0.5 + i) * 1.2, R * 2, 1 + i * 0.9);
+      for (let i = 0; i < 6; i++)
+        ctx.fillRect(
+          sx - R,
+          sy + R * (-0.42 + i * 0.17) + Math.sin(t * 0.5 + i) * 1.2,
+          R * 2,
+          1 + i * 0.9,
+        );
     }
     ctx.restore();
   }
@@ -127,11 +171,19 @@ export function drawHorizon(ctx: CanvasRenderingContext2D, W: number, H: number,
       const dir = b % 2 ? 1 : -1;
       for (let i = 0; i < 13; i++) {
         const s = i / 12;
-        ctx.strokeStyle = rgba(line, wind * 0.17 * (0.3 + Math.sin(Math.PI * s)));
+        ctx.strokeStyle = rgba(
+          line,
+          wind * 0.17 * (0.3 + Math.sin(Math.PI * s)),
+        );
         ctx.beginPath();
         for (let x = -8; x <= W + 8; x += 8) {
           const u = (x / M) * 2.1 + b * 2;
-          const y = H * (row + 0.0125 * (Math.sin(u + t * 0.16 * dir) * (0.6 + s) + Math.sin(u * 2.3 - t * 0.11 + s * 2.2) * 0.7));
+          const y =
+            H *
+            (row +
+              0.0125 *
+                (Math.sin(u + t * 0.16 * dir) * (0.6 + s) +
+                  Math.sin(u * 2.3 - t * 0.11 + s * 2.2) * 0.7));
           if (x < 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
@@ -143,7 +195,11 @@ export function drawHorizon(ctx: CanvasRenderingContext2D, W: number, H: number,
   // 초승달
   if (moonOn > 0) {
     const G = mr * 7;
-    ctx.fillStyle = radial(ctx, mx, my, G, [[0, rgba(glow, 0.34 * moonOn)], [0.3, rgba(glow, 0.12 * moonOn)], [1, rgba(glow, 0)]]);
+    ctx.fillStyle = radial(ctx, mx, my, G, [
+      [0, rgba(glow, 0.34 * moonOn)],
+      [0.3, rgba(glow, 0.12 * moonOn)],
+      [1, rgba(glow, 0)],
+    ]);
     ctx.fillRect(mx - G, my - G, G * 2, G * 2);
     ctx.save();
     ctx.translate(mx, my);
@@ -167,12 +223,23 @@ export function drawHorizon(ctx: CanvasRenderingContext2D, W: number, H: number,
       const y0 = hz - H * 0.15 + i * H * 0.034;
       const y1 = y0 + H * 0.09;
       const dir = i % 2 ? 1 : -1;
-      ctx.fillStyle = vertical(ctx, y0 - H * 0.02, y1, [[0, glow, 0], [0.3, glow, 0.17 * mist], [1, glow, 0]]);
+      ctx.fillStyle = vertical(ctx, y0 - H * 0.02, y1, [
+        [0, glow, 0],
+        [0.3, glow, 0.17 * mist],
+        [1, glow, 0],
+      ]);
       ctx.beginPath();
       ctx.moveTo(0, y1);
       for (let x = 0; x <= W + 16; x += 16) {
         const u = x / M;
-        ctx.lineTo(x, y0 + H * (0.014 * Math.sin(u * 3.1 + t * (0.22 + i * 0.05) * dir + i * 2.1) + 0.016 * Math.sin(u * 1.3 - t * 0.12 + i)));
+        ctx.lineTo(
+          x,
+          y0 +
+            H *
+              (0.014 *
+                Math.sin(u * 3.1 + t * (0.22 + i * 0.05) * dir + i * 2.1) +
+                0.016 * Math.sin(u * 1.3 - t * 0.12 + i)),
+        );
       }
       ctx.lineTo(W + 16, y1);
       ctx.fill();
@@ -180,9 +247,16 @@ export function drawHorizon(ctx: CanvasRenderingContext2D, W: number, H: number,
   }
 
   // 바다
-  const near = lerp3(lerp3(bottom, INK, 0.17), lerp3(bottom, BLACK, 0.45), sky.night);
+  const near = lerp3(
+    lerp3(bottom, INK, 0.17),
+    lerp3(bottom, BLACK, 0.45),
+    sky.night,
+  );
   const deep = lerp3(lerp3(top, INK, 0.1), lerp3(top, BLACK, 0.4), sky.night);
-  ctx.fillStyle = vertical(ctx, hz, H, [[0, near, 1], [1, deep, 1]]);
+  ctx.fillStyle = vertical(ctx, hz, H, [
+    [0, near, 1],
+    [1, deep, 1],
+  ]);
   ctx.fillRect(0, hz, W, H - hz);
   ctx.fillStyle = rgba(glow, nd(0.35, 0.8));
   ctx.fillRect(0, hz - 0.5, W, 1);
@@ -193,8 +267,12 @@ export function drawHorizon(ctx: CanvasRenderingContext2D, W: number, H: number,
   const lightW = byMoon ? mr * 1.1 : R * 0.85;
   const lightA = Math.max(moonOn * 0.85, sunOn * clamp(1.1 - dawn * 0.4));
   const swell = (x: number, i: number, d: number) =>
-    ((Math.sin((x / M) * (13 - d * 7) + t * (0.7 + d * 0.5) + i * 1.9) + Math.sin((x / M) * (5 - d * 2) - t * 0.5 + i * 0.7)) *
-      (0.35 + d * 4.4) * calm * M) / 390;
+    ((Math.sin((x / M) * (13 - d * 7) + t * (0.7 + d * 0.5) + i * 1.9) +
+      Math.sin((x / M) * (5 - d * 2) - t * 0.5 + i * 0.7)) *
+      (0.35 + d * 4.4) *
+      calm *
+      M) /
+    390;
   const ROWS = 24;
   ctx.save();
   ctx.lineCap = 'round';
@@ -215,8 +293,13 @@ export function drawHorizon(ctx: CanvasRenderingContext2D, W: number, H: number,
     for (let j = 0; j < 4; j++) {
       const a = 0.5 + 0.5 * Math.sin(t * (0.9 + j * 0.37) + i * 2.4 + j * 1.9);
       const half = lightW * (0.25 + 0.55 * a) * (1 - d * 0.25);
-      const cx = lightX + Math.sin(i * 3.1 + j * 2.2 + t * 0.4) * lightW * (0.35 + d * 0.9);
-      ctx.strokeStyle = rgba(WHITE, nd(0.62, 0.85) * lightA * a * fade * (1 - j * 0.12));
+      const cx =
+        lightX +
+        Math.sin(i * 3.1 + j * 2.2 + t * 0.4) * lightW * (0.35 + d * 0.9);
+      ctx.strokeStyle = rgba(
+        WHITE,
+        nd(0.62, 0.85) * lightA * a * fade * (1 - j * 0.12),
+      );
       ctx.lineWidth = 0.9 + d * 2.6;
       ctx.beginPath();
       for (let k = 0; k <= 6; k++) {
@@ -231,7 +314,9 @@ export function drawHorizon(ctx: CanvasRenderingContext2D, W: number, H: number,
   const sparkle = day + morning * 0.4 + afternoon * 0.4;
   if (sparkle > 0.02) {
     for (const g of GLINTS) {
-      const a = Math.pow(0.5 + 0.5 * Math.sin(t * g.speed * 2.6 + g.phase), 5) * sparkle;
+      const a =
+        Math.pow(0.5 + 0.5 * Math.sin(t * g.speed * 2.6 + g.phase), 5) *
+        sparkle;
       if (a < 0.05) continue;
       const d = Math.pow(g.y, 1.4);
       const x = g.x * W;

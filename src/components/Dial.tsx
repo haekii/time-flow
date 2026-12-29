@@ -1,10 +1,24 @@
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
-import { atmosphere, atmosphereSnapshot, subscribeAtmosphere } from '../lib/atmosphere';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+} from 'react';
+import {
+  atmosphere,
+  atmosphereSnapshot,
+  subscribeAtmosphere,
+} from '../lib/atmosphere';
 import { reducedMotion, rgba } from '../lib/canvas';
 import { color } from '../tokens.stylex';
 
-export type DialItem = { key: string | number; label: string; disabled?: boolean; aria?: string };
+export type DialItem = {
+  key: string | number;
+  label: string;
+  disabled?: boolean;
+  aria?: string;
+};
 
 type Props = {
   items: DialItem[];
@@ -38,7 +52,13 @@ const s = stylex.create({
     touchAction: 'none',
     outlineStyle: 'none',
   },
-  canvas: { position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' },
+  canvas: {
+    position: 'absolute',
+    inset: 0,
+    width: '100%',
+    height: '100%',
+    pointerEvents: 'none',
+  },
   item: {
     position: 'absolute',
     left: '50%',
@@ -66,7 +86,8 @@ const C = 25;
  * 끌거나, 숫자를 누르거나, 휠·방향키로 돌린다. 비활성 칸에는 멈추지 못하고 되돌아온다.
  */
 export function Dial(props: Props) {
-  const { items, index, radius, fontSize, height, weight, ariaLabel, id } = props;
+  const { items, index, radius, fontSize, height, weight, ariaLabel, id } =
+    props;
   useSyncExternalStore(subscribeAtmosphere, atmosphereSnapshot);
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -81,7 +102,13 @@ export function Dial(props: Props) {
     raf: 0,
     last: 0,
     focus: false,
-    drag: null as null | { id: number; x0: number; pos0: number; moved: boolean; samples: { t: number; x: number }[] },
+    drag: null as null | {
+      id: number;
+      x0: number;
+      pos0: number;
+      moved: boolean;
+      samples: { t: number; x: number }[];
+    },
     wheel: 0,
     wheelAt: 0,
   }).current;
@@ -106,7 +133,10 @@ export function Dial(props: Props) {
       el.style.top = `${base + R}px`;
       el.style.transform = `rotate(${(d * p.stepDeg).toFixed(3)}deg) translate(-50%, calc(-100% - ${R}px))`;
       const near = Math.min(1, ad);
-      let o = ad < 1 ? 1 - (1 - p.sideOpacity) * ad : p.sideOpacity * Math.max(0, 1 - (ad - 1) / (p.visible - 0.35));
+      let o =
+        ad < 1
+          ? 1 - (1 - p.sideOpacity) * ad
+          : p.sideOpacity * Math.max(0, 1 - (ad - 1) / (p.visible - 0.35));
       if (p.items[i].disabled) o *= 0.5;
       label.style.opacity = o.toFixed(3);
       label.style.transform = `scale(${(1 - (1 - p.sideScale) * near).toFixed(3)})`;
@@ -121,7 +151,10 @@ export function Dial(props: Props) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const W = canvas.clientWidth;
     const H = canvas.clientHeight;
-    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+    if (
+      canvas.width !== Math.round(W * dpr) ||
+      canvas.height !== Math.round(H * dpr)
+    ) {
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
     }
@@ -171,7 +204,9 @@ export function Dial(props: Props) {
     if (st.focus) {
       ctx.strokeStyle = rgba(ink, 0.9);
       ctx.lineWidth = 2;
-      const w = p.fontSize * (p.items[Math.round(st.pos)]?.label.length ?? 2) * 0.72 + 12;
+      const w =
+        p.fontSize * (p.items[Math.round(st.pos)]?.label.length ?? 2) * 0.72 +
+        12;
       const h = p.fontSize * 1.08;
       ctx.beginPath();
       ctx.roundRect(cx - w / 2, Math.round(p.fontSize * 1.1) - h + 1, w, h, 8);
@@ -185,7 +220,8 @@ export function Dial(props: Props) {
     if (!P.current.items[c]?.disabled) return c;
     for (let d = 1; d < n; d++) {
       const order = dir >= 0 ? [c + d, c - d] : [c - d, c + d];
-      for (const j of order) if (j >= 0 && j < n && !P.current.items[j].disabled) return j;
+      for (const j of order)
+        if (j >= 0 && j < n && !P.current.items[j].disabled) return j;
     }
     return P.current.index;
   };
@@ -260,7 +296,8 @@ export function Dial(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const pxPerStep = () => (P.current.radius * P.current.stepDeg * Math.PI) / 180;
+  const pxPerStep = () =>
+    (P.current.radius * P.current.stepDeg * Math.PI) / 180;
   const rubber = (x: number) => {
     const max = P.current.items.length - 1;
     if (x < 0) return x * 0.35;
@@ -272,9 +309,9 @@ export function Dial(props: Props) {
     <div
       ref={rootRef}
       id={id}
-      role="listbox"
+      role='listbox'
       aria-label={ariaLabel}
-      aria-orientation="horizontal"
+      aria-orientation='horizontal'
       aria-activedescendant={`${id}-${index}`}
       tabIndex={0}
       {...stylex.props(s.root)}
@@ -292,7 +329,8 @@ export function Dial(props: Props) {
         else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') step(-1);
         else if (e.key === 'Home') goTo(0, 1);
         else if (e.key === 'End') goTo(items.length - 1, -1);
-        else if (e.key === 'Enter' || e.key === ' ') props.onCommit?.(st.target);
+        else if (e.key === 'Enter' || e.key === ' ')
+          props.onCommit?.(st.target);
         else return;
         e.preventDefault();
       }}
@@ -310,7 +348,13 @@ export function Dial(props: Props) {
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         e.currentTarget.setPointerCapture(e.pointerId);
-        st.drag = { id: e.pointerId, x0: e.clientX, pos0: st.pos, moved: false, samples: [{ t: performance.now(), x: e.clientX }] };
+        st.drag = {
+          id: e.pointerId,
+          x0: e.clientX,
+          pos0: st.pos,
+          moved: false,
+          samples: [{ t: performance.now(), x: e.clientX }],
+        };
         st.vel = 0;
       }}
       onPointerMove={(e) => {
@@ -329,7 +373,9 @@ export function Dial(props: Props) {
         if (!g || g.id !== e.pointerId) return;
         st.drag = null;
         if (!g.moved) {
-          const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-dial-i]');
+          const hit = document
+            .elementFromPoint(e.clientX, e.clientY)
+            ?.closest('[data-dial-i]');
           const owner = hit?.closest('[role="listbox"]');
           if (hit && owner === e.currentTarget) {
             const i = Number(hit.getAttribute('data-dial-i'));
@@ -344,7 +390,8 @@ export function Dial(props: Props) {
         }
         const a = g.samples[0];
         const b = g.samples[g.samples.length - 1];
-        const v = b.t - a.t > 8 ? (-(b.x - a.x) / pxPerStep() / (b.t - a.t)) * 1000 : 0;
+        const v =
+          b.t - a.t > 8 ? (-(b.x - a.x) / pxPerStep() / (b.t - a.t)) * 1000 : 0;
         st.vel = v;
         st.target = nearestEnabled(Math.round(st.pos + v * 0.16), Math.sign(v));
         run();
@@ -363,7 +410,7 @@ export function Dial(props: Props) {
             itemRefs.current[i] = el;
           }}
           id={`${id}-${i}`}
-          role="option"
+          role='option'
           aria-selected={i === index}
           aria-disabled={it.disabled || undefined}
           aria-label={it.aria}
@@ -371,7 +418,9 @@ export function Dial(props: Props) {
           {...stylex.props(s.item)}
           style={{ top: baseline + radius }}
         >
-          <span {...stylex.props(s.label, it.disabled && s.disabled)}>{it.label}</span>
+          <span {...stylex.props(s.label, it.disabled && s.disabled)}>
+            {it.label}
+          </span>
         </div>
       ))}
     </div>
