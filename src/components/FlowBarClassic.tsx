@@ -1,7 +1,13 @@
 import * as stylex from '@stylexjs/stylex';
 import { useRef } from 'react';
 import { atmosphere } from '../lib/atmosphere';
-import { reducedMotion, rgba, roundRectPath, seeded, useCanvas } from '../lib/canvas';
+import {
+  reducedMotion,
+  rgba,
+  roundRectPath,
+  seeded,
+  useCanvas,
+} from '../lib/canvas';
 import { now } from '../lib/time';
 
 const s = stylex.create({
@@ -60,8 +66,17 @@ export function FlowBarClassic({ progress, months }: Props) {
         const u = i / N;
         const x = u * (fillW / 180);
         const wave =
-          0.5 + 0.28 * Math.sin(x * 2.1 - t * 1.15) + 0.16 * Math.sin(x * 5.3 - t * 2.1 + 1.3) + 0.08 * Math.sin(x * 11 - t * 3.4);
-        g.addColorStop(u, rgba(ink, 0.34 + 0.66 * Math.max(0, Math.min(1, wave)) * (0.55 + 0.45 * u)));
+          0.5 +
+          0.28 * Math.sin(x * 2.1 - t * 1.15) +
+          0.16 * Math.sin(x * 5.3 - t * 2.1 + 1.3) +
+          0.08 * Math.sin(x * 11 - t * 3.4);
+        g.addColorStop(
+          u,
+          rgba(
+            ink,
+            0.34 + 0.66 * Math.max(0, Math.min(1, wave)) * (0.55 + 0.45 * u),
+          ),
+        );
       }
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, fillW, barH);
@@ -71,7 +86,9 @@ export function FlowBarClassic({ progress, months }: Props) {
       for (let k = 0; k < 3; k++) {
         ctx.beginPath();
         for (let x = 0; x <= fillW; x += 6) {
-          const y = barH * (0.3 + k * 0.2) + Math.sin(x * 0.018 - t * (1.4 + k * 0.5) + k * 2) * barH * 0.13;
+          const y =
+            barH * (0.3 + k * 0.2) +
+            Math.sin(x * 0.018 - t * (1.4 + k * 0.5) + k * 2) * barH * 0.13;
           if (x === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
@@ -99,7 +116,14 @@ export function FlowBarClassic({ progress, months }: Props) {
       head.pulse = Math.max(0, head.pulse - dt * 1.25);
       const pulse = head.pulse;
       const hx = Math.min(W - 1, fillW);
-      const halo = ctx.createRadialGradient(hx, r, 0, hx, r, barH * (1.1 + (1 - pulse) * 1.6));
+      const halo = ctx.createRadialGradient(
+        hx,
+        r,
+        0,
+        hx,
+        r,
+        barH * (1.1 + (1 - pulse) * 1.6),
+      );
       halo.addColorStop(0, rgba(ink, 0.28 * pulse + 0.08));
       halo.addColorStop(1, rgba(ink, 0));
       ctx.fillStyle = halo;

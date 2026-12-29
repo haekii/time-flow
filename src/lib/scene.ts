@@ -22,7 +22,11 @@ export const hex = (s: string): RGB => [
 ];
 export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-export const lerp3 = (a: RGB, b: RGB, t: number): RGB => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+export const lerp3 = (a: RGB, b: RGB, t: number): RGB => [
+  lerp(a[0], b[0], t),
+  lerp(a[1], b[1], t),
+  lerp(a[2], b[2], t),
+];
 
 /** 시간대마다 그 모습이 가장 또렷한 시각: 새벽·아침·낮·오후·저녁·밤 */
 const PEAKS = [5.4, 8.6, 13, 16.4, 19.3, 23.2];
@@ -44,14 +48,25 @@ export function phaseWeights(hour: number): number[] {
   return w;
 }
 
-export function radial(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, stops: [number, string][]) {
+export function radial(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  stops: [number, string][],
+) {
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
   for (const [at, c] of stops) g.addColorStop(at, c);
   return g;
 }
 
 /** 위에서 아래로 흐르는 그라데이션 */
-export function vertical(ctx: CanvasRenderingContext2D, y0: number, y1: number, stops: [number, RGB, number][]) {
+export function vertical(
+  ctx: CanvasRenderingContext2D,
+  y0: number,
+  y1: number,
+  stops: [number, RGB, number][],
+) {
   const g = ctx.createLinearGradient(0, y0, 0, y1);
   for (const [at, c, a] of stops) g.addColorStop(at, rgba(c, a));
   return g;
@@ -74,7 +89,13 @@ function grainTile() {
 }
 
 /** 필름 그레인 */
-export function drawGrain(ctx: CanvasRenderingContext2D, W: number, H: number, alpha: number, t: number) {
+export function drawGrain(
+  ctx: CanvasRenderingContext2D,
+  W: number,
+  H: number,
+  alpha: number,
+  t: number,
+) {
   const pat = ctx.createPattern(grainTile(), 'repeat');
   if (!pat) return;
   const n = Math.floor(t * 12);

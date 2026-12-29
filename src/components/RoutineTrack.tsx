@@ -28,10 +28,14 @@ const PHONE = '@media (max-width: 560px)';
 const WEEKS = 4;
 
 const DAY = 86400000;
-const parse = (k: string) => new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
-const keyOf = (d: Date) => dayKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
-const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-const daysBetween = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / DAY);
+const parse = (k: string) =>
+  new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
+const keyOf = (d: Date) =>
+  dayKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+const addDays = (d: Date, n: number) =>
+  new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const daysBetween = (a: Date, b: Date) =>
+  Math.round((b.getTime() - a.getTime()) / DAY);
 const no = (i: number) => String(i + 1).padStart(2, '0');
 
 // ── 모든 루틴, 최근 4주 ─────────────────────────────────────────────────────
@@ -46,7 +50,14 @@ const o = stylex.create({
     borderRadius: 16,
     backgroundColor: color.wash,
   },
-  top: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, columnGap: 10 },
+  top: {
+    display: 'flex',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 4,
+    columnGap: 10,
+  },
   hint: { fontSize: { default: 11, [PHONE]: 10.5 }, color: color.inkSoft },
   grid: {
     display: 'grid',
@@ -58,15 +69,65 @@ const o = stylex.create({
     rowGap: 6,
     alignItems: 'center',
   },
-  weekHead: { fontSize: 9.5, fontWeight: 700, color: color.inkFaint, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', overflow: 'visible' },
-  todayHead: { fontSize: 9.5, fontWeight: 800, color: color.ink, textAlign: 'center', whiteSpace: 'nowrap', justifySelf: 'center' },
-  name: { display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, fontSize: type.small, fontWeight: 600 },
-  nameNo: { fontSize: 11, fontWeight: 300, color: color.inkSoft, fontVariantNumeric: 'tabular-nums' },
-  nameText: { display: { default: 'block', [PHONE]: 'none' }, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  sum: { fontSize: 11, fontWeight: 800, textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
-  slot: { position: 'relative', aspectRatio: '1', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  weekHead: {
+    fontSize: 9.5,
+    fontWeight: 700,
+    color: color.inkFaint,
+    fontVariantNumeric: 'tabular-nums',
+    whiteSpace: 'nowrap',
+    overflow: 'visible',
+  },
+  todayHead: {
+    fontSize: 9.5,
+    fontWeight: 800,
+    color: color.ink,
+    textAlign: 'center',
+    whiteSpace: 'nowrap',
+    justifySelf: 'center',
+  },
+  name: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 6,
+    minWidth: 0,
+    fontSize: type.small,
+    fontWeight: 600,
+  },
+  nameNo: {
+    fontSize: 11,
+    fontWeight: 300,
+    color: color.inkSoft,
+    fontVariantNumeric: 'tabular-nums',
+  },
+  nameText: {
+    display: { default: 'block', [PHONE]: 'none' },
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
+  sum: {
+    fontSize: 11,
+    fontWeight: 800,
+    textAlign: 'right',
+    fontVariantNumeric: 'tabular-nums',
+  },
+  slot: {
+    position: 'relative',
+    aspectRatio: '1',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   weekStart: { marginLeft: { default: 4, [PHONE]: 3 } },
-  todayCol: { '::before': { content: '""', position: 'absolute', inset: '-4px -1px', borderRadius: 4, backgroundColor: color.washStrong } },
+  todayCol: {
+    '::before': {
+      content: '""',
+      position: 'absolute',
+      inset: '-4px -1px',
+      borderRadius: 4,
+      backgroundColor: color.washStrong,
+    },
+  },
   mark: {
     position: 'relative',
     width: '100%',
@@ -79,38 +140,69 @@ const o = stylex.create({
   },
   done: { backgroundColor: color.ink },
   planned: { boxShadow: `inset 0 0 0 1.5px ${color.lineStrong}` },
-  rest: { width: '26%', height: '26%', borderRadius: '50%', backgroundColor: color.lineStrong, opacity: 0.5 },
-  future: { width: '18%', height: '18%', borderRadius: '50%', backgroundColor: color.line },
+  rest: {
+    width: '26%',
+    height: '26%',
+    borderRadius: '50%',
+    backgroundColor: color.lineStrong,
+    opacity: 0.5,
+  },
+  future: {
+    width: '18%',
+    height: '18%',
+    borderRadius: '50%',
+    backgroundColor: color.line,
+  },
 });
 
 /** index: 아래 목록에 붙은 번호와 맞추기 위한 원래 순서 */
-export function RoutineOverview({ rows, today }: { rows: { goal: Goal; index: number; stats: RoutineStats }[]; today: string }) {
+export function RoutineOverview({
+  rows,
+  today,
+}: {
+  rows: { goal: Goal; index: number; stats: RoutineStats }[];
+  today: string;
+}) {
   const t = parse(today);
   // 이번 주 토요일에서 끝나는 4주 (일요일 시작, 달력과 같은 기준)
   const end = addDays(t, 6 - t.getDay());
   const start = addDays(end, -(WEEKS * 7 - 1));
   const days = Array.from({ length: WEEKS * 7 }, (_, i) => addDays(start, i));
 
-  const head = [<span key="corner" />];
+  const head = [<span key='corner' />];
   days.forEach((d, i) => {
     const k = keyOf(d);
     head.push(
       k === today ? (
-        <span key={k} {...stylex.props(o.todayHead, d.getDay() === 0 && o.weekStart)}>오늘</span>
+        <span
+          key={k}
+          {...stylex.props(o.todayHead, d.getDay() === 0 && o.weekStart)}
+        >
+          오늘
+        </span>
       ) : (
-        <span key={k} {...stylex.props(o.weekHead, d.getDay() === 0 && o.weekStart)}>
-          {d.getDay() === 0 && (i === 0 || d.getDate() <= 7) ? `${d.getMonth() + 1}.${d.getDate()}` : d.getDay() === 0 ? d.getDate() : ''}
+        <span
+          key={k}
+          {...stylex.props(o.weekHead, d.getDay() === 0 && o.weekStart)}
+        >
+          {d.getDay() === 0 && (i === 0 || d.getDate() <= 7)
+            ? `${d.getMonth() + 1}.${d.getDate()}`
+            : d.getDay() === 0
+              ? d.getDate()
+              : ''}
         </span>
       ),
     );
   });
-  head.push(<span key="sumHead" {...stylex.props(o.weekHead)} />);
+  head.push(<span key='sumHead' {...stylex.props(o.weekHead)} />);
 
   return (
     <div {...stylex.props(o.root)}>
       <div {...stylex.props(o.top)}>
         <span {...stylex.props(ui.label)}>최근 4주 한눈에</span>
-        <span {...stylex.props(o.hint)}>칸 = 하루 · 채움 = 했음 · 테두리 = 계획만</span>
+        <span {...stylex.props(o.hint)}>
+          칸 = 하루 · 채움 = 했음 · 테두리 = 계획만
+        </span>
       </div>
       <div {...stylex.props(o.grid)}>
         {head}
@@ -120,10 +212,27 @@ export function RoutineOverview({ rows, today }: { rows: { goal: Goal; index: nu
             const k = keyOf(d);
             const did = st.done.has(k);
             if (did) inRange++;
-            const kind = k > today ? o.future : did ? o.done : st.planned.has(k) ? o.planned : o.rest;
+            const kind =
+              k > today
+                ? o.future
+                : did
+                  ? o.done
+                  : st.planned.has(k)
+                    ? o.planned
+                    : o.rest;
             return (
-              <span key={k} {...stylex.props(o.slot, d.getDay() === 0 && o.weekStart, k === today && o.todayCol)}>
-                <span {...stylex.props(o.mark, kind)} style={{ animationDelay: `${200 + gi * 70 + di * 16}ms` }} />
+              <span
+                key={k}
+                {...stylex.props(
+                  o.slot,
+                  d.getDay() === 0 && o.weekStart,
+                  k === today && o.todayCol,
+                )}
+              >
+                <span
+                  {...stylex.props(o.mark, kind)}
+                  style={{ animationDelay: `${200 + gi * 70 + di * 16}ms` }}
+                />
               </span>
             );
           });
@@ -133,7 +242,11 @@ export function RoutineOverview({ rows, today }: { rows: { goal: Goal; index: nu
               <span {...stylex.props(o.nameText)}>{g.title}</span>
             </span>,
             ...row,
-            <span key={`s${g.id}`} aria-label={`최근 4주 ${inRange}번`} {...stylex.props(o.sum)}>
+            <span
+              key={`s${g.id}`}
+              aria-label={`최근 4주 ${inRange}번`}
+              {...stylex.props(o.sum)}
+            >
               {inRange}
             </span>,
           ];
@@ -147,7 +260,13 @@ export function RoutineOverview({ rows, today }: { rows: { goal: Goal; index: nu
 
 const s = stylex.create({
   root: { display: 'flex', flexDirection: 'column', gap: 12, marginTop: 2 },
-  statusRow: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', rowGap: 8 },
+  statusRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 10,
+    flexWrap: 'wrap',
+    rowGap: 8,
+  },
   status: {
     display: 'inline-flex',
     alignItems: 'center',
@@ -161,8 +280,20 @@ const s = stylex.create({
     animationDelay: '120ms',
   },
   statusSoft: { color: color.inkSoft, fontWeight: 700 },
-  lamp: { width: 9, height: 9, borderRadius: '50%', backgroundColor: color.ink, flexShrink: 0 },
-  lampWait: { backgroundColor: 'transparent', boxShadow: `inset 0 0 0 1.5px ${color.ink}`, animationName: pulse, animationDuration: '1.8s', animationIterationCount: 'infinite' },
+  lamp: {
+    width: 9,
+    height: 9,
+    borderRadius: '50%',
+    backgroundColor: color.ink,
+    flexShrink: 0,
+  },
+  lampWait: {
+    backgroundColor: 'transparent',
+    boxShadow: `inset 0 0 0 1.5px ${color.ink}`,
+    animationName: pulse,
+    animationDuration: '1.8s',
+    animationIterationCount: 'infinite',
+  },
   lampOff: { backgroundColor: color.line },
   chip: {
     display: 'inline-flex',
@@ -182,8 +313,18 @@ const s = stylex.create({
     animationFillMode: 'both',
     animationDelay: '260ms',
   },
-  week: { display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: { default: 8, [PHONE]: 6 }, maxWidth: 360 },
-  wd: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 },
+  week: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+    gap: { default: 8, [PHONE]: 6 },
+    maxWidth: 360,
+  },
+  wd: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: 5,
+  },
   dot: {
     width: { default: 30, [PHONE]: 32 },
     height: { default: 30, [PHONE]: 32 },
@@ -201,10 +342,20 @@ const s = stylex.create({
   dotPlanned: { boxShadow: `inset 0 0 0 1.5px ${color.lineStrong}` },
   dotMiss: { backgroundColor: color.wash },
   dotFuture: { boxShadow: `inset 0 0 0 1px ${color.line}`, opacity: 0.6 },
-  dotToday: { outlineWidth: 1.5, outlineStyle: 'solid', outlineColor: color.ink, outlineOffset: 2.5 },
+  dotToday: {
+    outlineWidth: 1.5,
+    outlineStyle: 'solid',
+    outlineColor: color.ink,
+    outlineOffset: 2.5,
+  },
   wdLabel: { fontSize: 10.5, fontWeight: 600, color: color.inkFaint },
   wdToday: { color: color.ink, fontWeight: 800 },
-  facts: { fontSize: type.small, color: color.inkSoft, fontVariantNumeric: 'tabular-nums', lineHeight: 1.6 },
+  facts: {
+    fontSize: type.small,
+    color: color.inkSoft,
+    fontVariantNumeric: 'tabular-nums',
+    lineHeight: 1.6,
+  },
   strong: { color: color.ink, fontWeight: 800 },
   empty: {
     display: 'flex',
@@ -243,8 +394,16 @@ export function RoutineTrack({ stats, today, title }: Props) {
     return (
       <div {...stylex.props(s.empty)}>
         <span aria-hidden {...stylex.props(s.plus)}>
-          <svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-            <path d="M5 1.5v7M1.5 5h7" />
+          <svg
+            width='8'
+            height='8'
+            viewBox='0 0 10 10'
+            fill='none'
+            stroke='currentColor'
+            strokeWidth='1.8'
+            strokeLinecap='round'
+          >
+            <path d='M5 1.5v7M1.5 5h7' />
           </svg>
         </span>
         <span>
@@ -261,14 +420,19 @@ export function RoutineTrack({ stats, today, title }: Props) {
   const span = daysBetween(start, t) + 1;
   const gap = daysBetween(parse(stats.last), t);
   const rate = Math.round((stats.count / span) * 100);
-  const fmt = (d: Date) => `${d.getFullYear() !== t.getFullYear() ? `${d.getFullYear()}년 ` : ''}${d.getMonth() + 1}월 ${d.getDate()}일`;
+  const fmt = (d: Date) =>
+    `${d.getFullYear() !== t.getFullYear() ? `${d.getFullYear()}년 ` : ''}${d.getMonth() + 1}월 ${d.getDate()}일`;
 
   // 마지막으로 한 지 며칠인지가 가장 먼저 보인다: 쉬는 날이 길어질수록 다시 할 이유가 생긴다
   const status =
     gap === 0
       ? { text: '오늘 했어요', lamp: null, soft: false }
       : gap === 1
-        ? { text: '어제 했어요 · 오늘도 이어 가요', lamp: s.lampWait, soft: false }
+        ? {
+            text: '어제 했어요 · 오늘도 이어 가요',
+            lamp: s.lampWait,
+            soft: false,
+          }
         : { text: `${gap}일째 쉬는 중`, lamp: s.lampWait, soft: false };
 
   const sunday = addDays(t, -t.getDay());
@@ -277,7 +441,7 @@ export function RoutineTrack({ stats, today, title }: Props) {
 
   return (
     <div
-      role="group"
+      role='group'
       aria-label={`${title}: ${status.text}. 이번 주 ${weekCount}번. ${fmt(start)}에 시작해 ${span}일 동안 ${stats.count}번`}
       {...stylex.props(s.root)}
     >
@@ -288,8 +452,8 @@ export function RoutineTrack({ stats, today, title }: Props) {
         </span>
         {stats.streak > 1 && (
           <span {...stylex.props(s.chip)}>
-            <svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor">
-              <path d="M5 0c.6 2.2 4 3.6 4 7a4 4 0 01-8 0c0-1.6.9-2.6 1.6-3.2.1 1.2.7 1.9 1.4 2.2C3.6 4.3 4.3 2 5 0z" />
+            <svg width='10' height='12' viewBox='0 0 10 12' fill='currentColor'>
+              <path d='M5 0c.6 2.2 4 3.6 4 7a4 4 0 01-8 0c0-1.6.9-2.6 1.6-3.2.1 1.2.7 1.9 1.4 2.2C3.6 4.3 4.3 2 5 0z' />
             </svg>
             {stats.streak}일 연속
           </span>
@@ -299,25 +463,47 @@ export function RoutineTrack({ stats, today, title }: Props) {
       <div aria-hidden {...stylex.props(s.week)}>
         {week.map((d, i) => {
           const k = keyOf(d);
-          const kind = k > today ? s.dotFuture : stats.done.has(k) ? s.dotDone : stats.planned.has(k) ? s.dotPlanned : s.dotMiss;
+          const kind =
+            k > today
+              ? s.dotFuture
+              : stats.done.has(k)
+                ? s.dotDone
+                : stats.planned.has(k)
+                  ? s.dotPlanned
+                  : s.dotMiss;
           return (
             <span key={k} {...stylex.props(s.wd)}>
-              <span {...stylex.props(s.dot, kind, k === today && s.dotToday)} style={{ animationDelay: `${180 + i * 50}ms` }}>
+              <span
+                {...stylex.props(s.dot, kind, k === today && s.dotToday)}
+                style={{ animationDelay: `${180 + i * 50}ms` }}
+              >
                 {stats.done.has(k) && (
-                  <svg width="12" height="12" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M4 9.4l3.3 3.3L14 5.6" />
+                  <svg
+                    width='12'
+                    height='12'
+                    viewBox='0 0 18 18'
+                    fill='none'
+                    stroke='currentColor'
+                    strokeWidth='2.6'
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                  >
+                    <path d='M4 9.4l3.3 3.3L14 5.6' />
                   </svg>
                 )}
               </span>
-              <span {...stylex.props(s.wdLabel, k === today && s.wdToday)}>{WEEKDAYS_SHORT[d.getDay()]}</span>
+              <span {...stylex.props(s.wdLabel, k === today && s.wdToday)}>
+                {WEEKDAYS_SHORT[d.getDay()]}
+              </span>
             </span>
           );
         })}
       </div>
 
       <p aria-hidden {...stylex.props(s.facts)}>
-        이번 주 <span {...stylex.props(s.strong)}>{weekCount}번</span> · {fmt(start)} 시작 ·{' '}
-        <span {...stylex.props(s.strong)}>{span}일</span> 동안 <span {...stylex.props(s.strong)}>{stats.count}번</span> ({rate}%)
+        이번 주 <span {...stylex.props(s.strong)}>{weekCount}번</span> ·{' '}
+        {fmt(start)} 시작 · <span {...stylex.props(s.strong)}>{span}일</span>{' '}
+        동안 <span {...stylex.props(s.strong)}>{stats.count}번</span> ({rate}%)
       </p>
     </div>
   );

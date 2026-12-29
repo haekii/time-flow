@@ -30,7 +30,10 @@ export function mergeGuest(account: State, guest: State): State {
 }
 
 /** 서버에서 받은 행을 반영한다. 로컬이 더 최근이면 그대로 두고(곧 올라간다), 서버가 더 최근이면 덮는다. */
-export function applyRemote(local: State, rows: RemoteRow[]): State & { changed: boolean } {
+export function applyRemote(
+  local: State,
+  rows: RemoteRow[],
+): State & { changed: boolean } {
   const items = { ...local.items };
   const ts = { ...local.meta.ts };
   const dirty = new Set(local.meta.dirty);

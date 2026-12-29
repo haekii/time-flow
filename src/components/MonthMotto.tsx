@@ -44,13 +44,17 @@ export function MonthMotto({ year, month }: { year: number; month: number }) {
         value={value}
         aria-label={`${month}월의 한 문장`}
         placeholder={'이번 달을 한 문장으로\n적는다면'}
-        enterKeyHint="done"
+        enterKeyHint='done'
         onFocus={() => setOn(true)}
         onBlur={() => setOn(false)}
         onChange={(e) => {
           const el = e.target;
           // 두 줄을 넘기는 입력은 받지 않는다 (지우는 것은 언제나 받는다)
-          if (el.value.length > value.length && el.scrollHeight > el.clientHeight + 1) return;
+          if (
+            el.value.length > value.length &&
+            el.scrollHeight > el.clientHeight + 1
+          )
+            return;
           updateMonthMotto(year, month, el.value);
         }}
         {...stylex.props(s.field)}

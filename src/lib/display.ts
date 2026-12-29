@@ -72,7 +72,8 @@ export function randomTheme(date: Date, phase: string): Theme {
   const day = new Date(date.getTime() - 4 * 3600000);
   const seed = `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}/${phase}`;
   let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+  for (let i = 0; i < seed.length; i++)
+    h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
   h = Math.imul(h ^ (h >>> 15), 2246822507);
   h = Math.imul(h ^ (h >>> 13), 3266489909);
   return THEMES[((h ^ (h >>> 16)) >>> 0) % THEMES.length].id;

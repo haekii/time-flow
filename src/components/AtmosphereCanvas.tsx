@@ -23,18 +23,29 @@ const MAX_DPR = 1.5;
 /** 화면 전체의 배경. 테마가 바뀌면 두 장면을 겹쳐 서서히 넘긴다. */
 export function AtmosphereCanvas() {
   const layout = useLayout();
-  const st = useRef({ skip: 0, still: 0, path: null as SkyPath | null, room: null as HTMLCanvasElement | null, over: null as HTMLCanvasElement | null }).current;
+  const st = useRef({
+    skip: 0,
+    still: 0,
+    path: null as SkyPath | null,
+    room: null as HTMLCanvasElement | null,
+    over: null as HTMLCanvasElement | null,
+  }).current;
   const { ref } = useCanvas(
     (ctx, W, H, t, dt) => {
       const moving = stepAtmosphere(dt);
       const still = reducedMotion();
 
       // 해와 달의 길은 레이아웃을 따라 미끄러지듯 옮겨 간다
-      const goal = PATHS[W > 560 ? 'desktop' : layout === 'tall' ? 'phoneTall' : 'phoneWide'];
+      const goal =
+        PATHS[
+          W > 560 ? 'desktop' : layout === 'tall' ? 'phoneTall' : 'phoneWide'
+        ];
       const from = st.path ?? goal;
       const sliding = from.some((v, i) => Math.abs(v - goal[i]) > 0.0005);
       const k = still ? 1 : 1 - Math.exp(-dt * 3.2);
-      const path = (st.path = sliding ? (from.map((v, i) => lerp(v, goal[i], k)) as SkyPath) : goal);
+      const path = (st.path = sliding
+        ? (from.map((v, i) => lerp(v, goal[i], k)) as SkyPath)
+        : goal);
 
       // 배경은 30fps 면 충분하다. 시간대를 감는 중이거나 크기가 바뀐 직후(dt = 0)에는 반드시 그린다.
       if (dt > 0 && !moving && !sliding) {

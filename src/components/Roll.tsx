@@ -33,11 +33,23 @@ const s = stylex.create({
 });
 
 /** 값이 바뀌면 이전 글자가 위로 빠지고 새 글자가 아래에서 올라온다. */
-export function RollChar({ ch, width = 'fixed' }: { ch: string; width?: 'fixed' | 'narrow' | 'auto' }) {
+export function RollChar({
+  ch,
+  width = 'fixed',
+}: {
+  ch: string;
+  width?: 'fixed' | 'narrow' | 'auto';
+}) {
   const [st, setSt] = useState({ cur: ch, prev: null as string | null, n: 0 });
   if (ch !== st.cur) setSt({ cur: ch, prev: st.cur, n: st.n + 1 });
   return (
-    <span {...stylex.props(s.slot, width === 'fixed' && s.fixed, width === 'narrow' && s.narrow)}>
+    <span
+      {...stylex.props(
+        s.slot,
+        width === 'fixed' && s.fixed,
+        width === 'narrow' && s.narrow,
+      )}
+    >
       {st.prev !== null && (
         <span key={`o${st.n}`} aria-hidden {...stylex.props(s.out)}>
           {st.prev}
@@ -50,7 +62,13 @@ export function RollChar({ ch, width = 'fixed' }: { ch: string; width?: 'fixed' 
   );
 }
 
-export function RollText({ text, width }: { text: string; width?: 'fixed' | 'narrow' | 'auto' }) {
+export function RollText({
+  text,
+  width,
+}: {
+  text: string;
+  width?: 'fixed' | 'narrow' | 'auto';
+}) {
   return (
     <>
       {text.split('').map((c, i) => (

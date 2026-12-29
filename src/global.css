@@ -6,16 +6,31 @@
   color-scheme: dark;
 }
 
-*, *::before, *::after { box-sizing: border-box; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-html, body, #root { height: 100%; }
+html,
+body,
+#root {
+  height: 100%;
+}
 
 body {
   margin: 0;
   overflow: hidden;
   background: rgb(var(--paper-rgb));
   color: rgb(var(--ink-rgb));
-  font-family: 'Paperlogy', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-family:
+    'Paperlogy',
+    'Pretendard',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Apple SD Gothic Neo',
+    'Noto Sans KR',
+    sans-serif;
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -25,15 +40,51 @@ body {
 
 /* 두 번 톡 눌러 확대되는 것을 막는다 (두 손가락 확대는 남는다).
    touch-action 은 스크롤 영역에서 끊기므로 모든 요소에 건다. 컴포넌트가 정한 값(none, pan-y)이 우선한다. */
-* { touch-action: manipulation; }
+* {
+  touch-action: manipulation;
+}
 
-button, input, textarea { font: inherit; color: inherit; }
-button { background: none; border: 0; padding: 0; cursor: pointer; }
-input, textarea { background: none; border: 0; padding: 0; margin: 0; outline: none; border-radius: 0; resize: none; }
-h1, h2, h3, p { margin: 0; font-weight: inherit; font-size: inherit; }
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+input,
+textarea {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  outline: none;
+  border-radius: 0;
+  resize: none;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  font-weight: inherit;
+  font-size: inherit;
+}
 
-::selection { background: rgb(var(--ink-rgb) / 0.22); }
+::selection {
+  background: rgb(var(--ink-rgb) / 0.22);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

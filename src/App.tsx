@@ -72,7 +72,11 @@ const s = stylex.create({
     fontSize: 15,
     letterSpacing: '0.04em',
     color: color.ink,
-    backgroundColor: { default: 'transparent', ':hover': { default: null, '@media (hover: hover)': color.wash }, ':active': color.washStrong },
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': { default: null, '@media (hover: hover)': color.wash },
+      ':active': color.washStrong,
+    },
     transitionProperty: 'background-color, transform',
     transitionDuration: dur.tap,
     transform: { default: 'none', ':active': 'scale(0.95)' },
@@ -91,23 +95,38 @@ const s = stylex.create({
     top: 0,
     right: 0,
     width: { default: 0, '@media (max-width: 860px)': '100vw' },
-    transform: { default: 'none', '@media (max-width: 860px)': 'translateX(100%)' },
-    backgroundColor: { default: color.veil, '@media (max-width: 860px)': color.bg },
+    transform: {
+      default: 'none',
+      '@media (max-width: 860px)': 'translateX(100%)',
+    },
+    backgroundColor: {
+      default: color.veil,
+      '@media (max-width: 860px)': color.bg,
+    },
     transitionProperty: 'width, transform, opacity',
     transitionDuration: dur.stage,
     transitionTimingFunction: ease.inOut,
   },
   panelCalendar: {
     width: { default: '50vw', '@media (max-width: 860px)': '100vw' },
-    transform: { default: 'none', '@media (max-width: 860px)': 'translateX(0)' },
+    transform: {
+      default: 'none',
+      '@media (max-width: 860px)': 'translateX(0)',
+    },
   },
   panelPlanner: {
     width: { default: '63vw', '@media (max-width: 860px)': '100vw' },
-    transform: { default: 'none', '@media (max-width: 860px)': 'translateX(0)' },
+    transform: {
+      default: 'none',
+      '@media (max-width: 860px)': 'translateX(0)',
+    },
   },
   inner: {
     position: 'absolute',
-    top: { default: 0, '@media (max-width: 860px)': 'env(safe-area-inset-top)' },
+    top: {
+      default: 0,
+      '@media (max-width: 860px)': 'env(safe-area-inset-top)',
+    },
     bottom: 0,
     left: 0,
     borderLeftWidth: { default: 1, '@media (max-width: 860px)': 0 },
@@ -117,8 +136,12 @@ const s = stylex.create({
     transitionDuration: dur.stage,
     transitionTimingFunction: ease.inOut,
   },
-  innerCalendar: { width: { default: '50vw', '@media (max-width: 860px)': '100vw' } },
-  innerPlanner: { width: { default: '63vw', '@media (max-width: 860px)': '100vw' } },
+  innerCalendar: {
+    width: { default: '50vw', '@media (max-width: 860px)': '100vw' },
+  },
+  innerPlanner: {
+    width: { default: '63vw', '@media (max-width: 860px)': '100vw' },
+  },
 });
 
 type View = {
@@ -131,19 +154,31 @@ type View = {
 };
 
 function parseHash(): Partial<View> | null {
-  const m = location.hash.match(/^#\/(\d{4})(?:\/(plan|\d{1,2})(?:\/(\d{1,2}))?)?$/);
+  const m = location.hash.match(
+    /^#\/(\d{4})(?:\/(plan|\d{1,2})(?:\/(\d{1,2}))?)?$/,
+  );
   if (!m) return null;
   const year = Number(m[1]);
-  if (m[2] === 'plan') return { year, page: true, month: null, day: null, engaged: true };
+  if (m[2] === 'plan')
+    return { year, page: true, month: null, day: null, engaged: true };
   const month = m[2] ? Number(m[2]) : null;
   if (month !== null && (month < 1 || month > 12)) return null;
   const day = month && m[3] ? Number(m[3]) : null;
-  if (day !== null && month !== null && (day < 1 || day > daysInMonth(year, month))) return null;
+  if (
+    day !== null &&
+    month !== null &&
+    (day < 1 || day > daysInMonth(year, month))
+  )
+    return null;
   return { year, month, day, page: false, engaged: true };
 }
 
 const toHash = (v: View) =>
-  v.page ? `#/${v.year}/plan` : v.month ? `#/${v.year}/${v.month}${v.day ? `/${v.day}` : ''}` : '';
+  v.page
+    ? `#/${v.year}/plan`
+    : v.month
+      ? `#/${v.year}/${v.month}${v.day ? `/${v.day}` : ''}`
+      : '';
 
 export function App() {
   const db = useDB();
@@ -158,12 +193,15 @@ export function App() {
     page: false,
     ...parseHash(),
   }));
-  const [monthCursor, setMonthCursor] = useState(() => view.month ?? now().getMonth() + 1);
+  const [monthCursor, setMonthCursor] = useState(
+    () => view.month ?? now().getMonth() + 1,
+  );
   const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
   // 달력에서 고른 날. 플래너를 보고 돌아와도(버튼·Esc·뒤로 가기 어느 길이든) 보던 날이 골라져 있다
   const [selKey, setSelKey] = useState<string | null>(null);
   useEffect(() => {
-    if (view.month !== null && view.day !== null) setSelKey(dayKey(view.year, view.month, view.day));
+    if (view.month !== null && view.day !== null)
+      setSelKey(dayKey(view.year, view.month, view.day));
   }, [view.year, view.month, view.day]);
   const activity = useRef(Date.now());
 
@@ -172,7 +210,11 @@ export function App() {
     const list: YearOption[] = [];
     for (let y = thisYear - 6; y <= thisYear + 3; y++) {
       const hasData = yearHasData(db, y);
-      list.push({ year: y, hasData, enabled: hasData || y === thisYear || y === thisYear + 1 });
+      list.push({
+        year: y,
+        hasData,
+        enabled: hasData || y === thisYear || y === thisYear + 1,
+      });
     }
     return list;
   }, [db, thisYear]);
@@ -182,12 +224,15 @@ export function App() {
     const h = toHash(view);
     // 로그인 링크로 돌아온 직후에는 해시에 토큰이 실려 있다. Supabase 가 읽고 지울 때까지 건드리지 않는다.
     if (isAuthHash(location.hash)) return;
-    if (h !== location.hash) history.pushState(null, '', h || location.pathname + location.search);
+    if (h !== location.hash)
+      history.pushState(null, '', h || location.pathname + location.search);
   }, [view]);
   useEffect(() => {
     const onPop = () => {
       const p = parseHash();
-      setView((v) => (p ? { ...v, ...p } : { ...v, month: null, day: null, page: false }));
+      setView((v) =>
+        p ? { ...v, ...p } : { ...v, month: null, day: null, page: false },
+      );
       if (p?.month) setMonthCursor(p.month);
     };
     window.addEventListener('popstate', onPop);
@@ -199,7 +244,8 @@ export function App() {
     if (!view.engaged || view.month !== null || view.page) return;
     activity.current = Date.now();
     const id = window.setInterval(() => {
-      if (Date.now() - activity.current > IDLE_MS) setView((v) => ({ ...v, engaged: false }));
+      if (Date.now() - activity.current > IDLE_MS)
+        setView((v) => ({ ...v, engaged: false }));
     }, 2000);
     return () => clearInterval(id);
   }, [view.engaged, view.month, view.page]);
@@ -237,10 +283,20 @@ export function App() {
     const y = d.getFullYear();
     if (!years.find((o) => o.year === y)?.enabled) return;
     setMonthCursor(d.getMonth() + 1);
-    setView((v) => ({ ...v, year: y, month: d.getMonth() + 1, day: d.getDate() }));
+    setView((v) => ({
+      ...v,
+      year: y,
+      month: d.getMonth() + 1,
+      day: d.getDate(),
+    }));
   };
 
-  const kind = view.day !== null && view.month !== null ? 'planner' : view.month !== null ? 'calendar' : null;
+  const kind =
+    view.day !== null && view.month !== null
+      ? 'planner'
+      : view.month !== null
+        ? 'calendar'
+        : null;
   const lastKind = useLast(kind);
   const panelOpen = kind !== null;
   const cal = usePresence(kind === 'calendar', 900);
@@ -257,9 +313,18 @@ export function App() {
       <main {...stylex.props(s.stage, view.page && s.away)} inert={view.page}>
         <header {...stylex.props(s.top)}>
           <button
-            type="button"
-            aria-label="흐름 — 메인 화면으로"
-            onClick={() => setView((v) => ({ ...v, year: now().getFullYear(), engaged: false, month: null, day: null, page: false }))}
+            type='button'
+            aria-label='흐름 — 메인 화면으로'
+            onClick={() =>
+              setView((v) => ({
+                ...v,
+                year: now().getFullYear(),
+                engaged: false,
+                month: null,
+                day: null,
+                page: false,
+              }))
+            }
             {...stylex.props(s.brand)}
           >
             흐름
@@ -279,8 +344,16 @@ export function App() {
           onActivity={() => {
             activity.current = Date.now();
           }}
-          onYear={(year) => setView((v) => ({ ...v, year, engaged: true, day: null }))}
-          onYearTap={() => setView((v) => (v.engaged && v.month === null ? { ...v, engaged: false } : { ...v, engaged: true }))}
+          onYear={(year) =>
+            setView((v) => ({ ...v, year, engaged: true, day: null }))
+          }
+          onYearTap={() =>
+            setView((v) =>
+              v.engaged && v.month === null
+                ? { ...v, engaged: false }
+                : { ...v, engaged: true },
+            )
+          }
           onMonth={(month) => {
             setMonthCursor(month);
             setView((v) => ({ ...v, month, day: null, engaged: true }));
@@ -302,7 +375,12 @@ export function App() {
           view.page && s.away,
         )}
       >
-        <div {...stylex.props(s.inner, lastKind === 'planner' ? s.innerPlanner : s.innerCalendar)}>
+        <div
+          {...stylex.props(
+            s.inner,
+            lastKind === 'planner' ? s.innerPlanner : s.innerCalendar,
+          )}
+        >
           {cal.mounted && (
             <Calendar
               year={view.year}

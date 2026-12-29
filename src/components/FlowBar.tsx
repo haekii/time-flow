@@ -28,16 +28,33 @@ const WHITE: RGB = [255, 255, 255];
 
 // 느린 사인파 묶음: [진폭, 주파수, 속도(rad/s), 위상]. 속도가 작을수록 천천히 흔들린다.
 type Wave = [number, number, number, number][];
-const wave = (w: Wave, X: number, t: number) => w.reduce((v, [a, f, sp, ph]) => v + a * Math.sin(f * X + sp * t + ph), 0);
+const wave = (w: Wave, X: number, t: number) =>
+  w.reduce((v, [a, f, sp, ph]) => v + a * Math.sin(f * X + sp * t + ph), 0);
 const RIBBONS: { a: Wave; b: Wave; alpha: number }[] = [
   {
-    a: [[0.55, 1.1, 0.31, 0], [0.3, 2.7, -0.23, 1.2], [0.15, 4.9, 0.41, 2.5]],
-    b: [[0.5, 1.6, -0.27, 2.1], [0.35, 3.3, 0.19, 0.4], [0.15, 6.1, -0.37, 1.7]],
+    a: [
+      [0.55, 1.1, 0.31, 0],
+      [0.3, 2.7, -0.23, 1.2],
+      [0.15, 4.9, 0.41, 2.5],
+    ],
+    b: [
+      [0.5, 1.6, -0.27, 2.1],
+      [0.35, 3.3, 0.19, 0.4],
+      [0.15, 6.1, -0.37, 1.7],
+    ],
     alpha: 0.13,
   },
   {
-    a: [[0.45, 0.8, -0.21, 3.3], [0.35, 2.2, 0.29, 0.9], [0.2, 5.3, -0.17, 4.1]],
-    b: [[0.6, 1.9, 0.17, 1.4], [0.25, 3.9, -0.33, 2.8], [0.15, 7.2, 0.25, 0.3]],
+    a: [
+      [0.45, 0.8, -0.21, 3.3],
+      [0.35, 2.2, 0.29, 0.9],
+      [0.2, 5.3, -0.17, 4.1],
+    ],
+    b: [
+      [0.6, 1.9, 0.17, 1.4],
+      [0.25, 3.9, -0.33, 2.8],
+      [0.15, 7.2, 0.25, 0.3],
+    ],
     alpha: 0.09,
   },
 ];
@@ -110,11 +127,17 @@ export function FlowBar({ progress, months }: Props) {
         }
         for (let i = 0; i < STRANDS; i++) {
           const s = i / (STRANDS - 1);
-          ctx.strokeStyle = rgba(core, rb.alpha * (dark ? 1 : 1.4) * (0.35 + 0.65 * Math.sin(Math.PI * s)));
+          ctx.strokeStyle = rgba(
+            core,
+            rb.alpha * (dark ? 1 : 1.4) * (0.35 + 0.65 * Math.sin(Math.PI * s)),
+          );
           ctx.beginPath();
           for (let k = 0; k < n; k++) {
             const m = es[k] / amp;
-            const y = cy + (1 - m) * (s * 2 - 1) * endH + es[k] * (a[k] + (b[k] - a[k]) * s);
+            const y =
+              cy +
+              (1 - m) * (s * 2 - 1) * endH +
+              es[k] * (a[k] + (b[k] - a[k]) * s);
             if (k === 0) ctx.moveTo(xs[k], y);
             else ctx.lineTo(xs[k], y);
           }
@@ -129,7 +152,12 @@ export function FlowBar({ progress, months }: Props) {
       ctx.fillStyle = spine;
       ctx.fillRect(x0, cy - 0.75, span, 1.5);
       // 시작 실선: 머리의 실선과 짝을 이루는, 실들이 붙어 있는 세로선
-      const start = ctx.createLinearGradient(0, cy - maxT * 1.3, 0, cy + maxT * 1.3);
+      const start = ctx.createLinearGradient(
+        0,
+        cy - maxT * 1.3,
+        0,
+        cy + maxT * 1.3,
+      );
       start.addColorStop(0, rgba(core, 0));
       start.addColorStop(0.5, rgba(core, dark ? 0.7 : 0.75));
       start.addColorStop(1, rgba(core, 0));
@@ -149,14 +177,29 @@ export function FlowBar({ progress, months }: Props) {
 
       ctx.save();
       ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
-      const halo = ctx.createRadialGradient(hx, cy, 0, hx, cy, maxT * 1.2 + SPREAD * (0.8 + (1 - pulse) * 0.4));
-      halo.addColorStop(0, rgba(ink, (dark ? 0.32 : 0.14) + (dark ? 0.3 : 0.12) * pulse));
+      const halo = ctx.createRadialGradient(
+        hx,
+        cy,
+        0,
+        hx,
+        cy,
+        maxT * 1.2 + SPREAD * (0.8 + (1 - pulse) * 0.4),
+      );
+      halo.addColorStop(
+        0,
+        rgba(ink, (dark ? 0.32 : 0.14) + (dark ? 0.3 : 0.12) * pulse),
+      );
       halo.addColorStop(1, rgba(ink, 0));
       ctx.fillStyle = halo;
       ctx.fillRect(hx - SPREAD * 3, 0, SPREAD * 6, H);
 
       // 머리의 심: 세로로 선 빛 한 줄기와 둥근 빛망울
-      const flare = ctx.createLinearGradient(0, cy - maxT * 1.3, 0, cy + maxT * 1.3);
+      const flare = ctx.createLinearGradient(
+        0,
+        cy - maxT * 1.3,
+        0,
+        cy + maxT * 1.3,
+      );
       flare.addColorStop(0, rgba(core, 0));
       flare.addColorStop(0.5, rgba(core, 0.95));
       flare.addColorStop(1, rgba(core, 0));
